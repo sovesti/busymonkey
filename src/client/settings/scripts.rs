@@ -16,28 +16,37 @@ use crate::client::templates::preview::RecordedScriptPreview;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
 
 #[component]
-pub fn ScriptSettingsView() -> Element {
+pub fn ScriptSettingsView(available: Vec<String>) -> Element {
     let mut save = use_save_settings::<ScriptSettingsRegistry>();
     let registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
         div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-4",
-            ScriptSelection { registry }
-            SettingsForm { save, registry }
+            ScriptSelection { registry, available }
+            SettingsForm { key: "{registry.chosen()}", save, registry }
         }
     }
 }
 
 #[component]
-fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
-    let chosen = use_memo(move || Some(registry.chosen()()));
+fn ScriptSelection(registry: Store<ScriptSettingsRegistry>, available: Vec<String>) -> Element {
+    let mut save = use_save_settings::<ScriptSettingsRegistry>();
+    let chosen = use_memo(use_reactive((&available,), move |(available,)| {
+        let key = registry.chosen().cloned();
+        available.contains(&key).then_some(key)
+    }));
     provide_context(use_labels());
     rsx! {
         div { class: "flex flex-col w-96 min-h-0 bg-inherit gap-4",
             ScriptHint {}
             Select {
                 value: Some(chosen.into()),
-                on_value_change: move |value: Option<String>| registry.choose(value.unwrap()),
-                {iter_factories()}
+                on_value_change: move |value: Option<String>| {
+                    if let Some(value) = value {
+                        registry.choose(value);
+                        save.call();
+                    }
+                },
+                {iter_factories(available)}
             }
             if chosen().is_some_and(|c| c == "recorded") {
                 RecordedScriptPreview {}
@@ -56,9 +65,10 @@ fn use_labels() -> ReadSignal<HashMap<String, String>> {
     .into()
 }
 
-fn iter_factories() -> impl Iterator<Item = Result<VNode, RenderError>> {
+fn iter_factories(available: Vec<String>) -> impl Iterator<Item = Result<VNode, RenderError>> {
     inventory::iter::<ScriptFactory>
         .into_iter()
+        .filter(move |factory| available.contains(&factory.key()))
         .enumerate()
         .map(|(i, factory)| {
             rsx! {
