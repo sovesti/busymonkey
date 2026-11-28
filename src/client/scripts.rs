@@ -1,28 +1,66 @@
 use dioxus::prelude::*;
 
+use crate::client::components::Button;
 use crate::client::settings::persistence::use_settings;
 use crate::client::settings::registry::{
-    ScriptSettingsRegistry, ScriptSettingsRegistryStoreImplExt,
+    ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
 use crate::monkey::script::start_script;
+use crate::scripts::api::available_scripts;
 
 #[component]
 pub fn ScriptsView() -> Element {
+    let available = use_resource(available_scripts);
+    let mut access_denied = use_signal(|| false);
+    let start = use_start_script(access_denied);
+
     #[cfg(feature = "desktop")]
-    use_shortcut_on_desktop(use_start_script());
+    use_shortcut_on_desktop(start);
 
     rsx! {
-        ScriptSettingsView {}
-        if let Some(Err(err)) = use_start_script().value() {
+        match &*available.read() {
+            None => rsx! {
+                p { "Loading scripts..." }
+            },
+            Some(Err(err)) => rsx! {
+                p { class: "text-error", "{err}" }
+            },
+            Some(Ok(scripts)) if scripts.is_empty() => rsx! {
+                p { "No scripts available for your account." }
+            },
+            Some(Ok(scripts)) => rsx! {
+                ScriptSettingsView { available: scripts.clone() }
+            },
+        }
+        if access_denied() {
+            dialog { open: true, class: "fixed inset-0 m-auto p-4",
+                p { "This script is not available for your account." }
+                Button { onclick: move |_| access_denied.set(false), "OK" }
+            }
+        }
+        if let Some(Err(err)) = start.value() {
             p { class: "text-red", {err.to_string()} }
         }
     }
 }
 
-fn use_start_script() -> Action<(), ()> {
+fn use_start_script(mut access_denied: Signal<bool>) -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
-    use_action(move || start_script(registry.create_with_settings()))
+    use_action(move || async move {
+        access_denied.set(false);
+        let chosen = registry.chosen().cloned();
+        let factory = registry.chosen_factory();
+        let settings = registry.current_settings();
+        if !available_scripts().await?.contains(&chosen) {
+            access_denied.set(true);
+            return Ok(());
+        }
+        let script = factory
+            .ok_or_else(|| anyhow::anyhow!("no factory for {chosen}"))?
+            .create_from_data(settings);
+        start_script(script).await
+    })
 }
 
 #[cfg(feature = "desktop")]
