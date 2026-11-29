@@ -14,7 +14,7 @@ use crate::monkey::script::DynScript;
 fn use_recorded_script(params: serde_json::Value) -> anyhow::Result<DynScript> {
     let stored = use_settings::<PersistentRecordedScript>();
     let params = serde_json::from_value::<RecordedScriptParameters>(params).unwrap_or_default();
-    Ok(stored.tokens()().to_script(params.delay().unwrap_or_default()))
+    Ok(stored.tokens()().into_script(params.delay().unwrap_or_default()))
 }
 
 #[derive(Deserialize, Default)]

@@ -25,7 +25,7 @@ impl AsRef<Vec<Token>> for RecordedScript {
 }
 
 impl RecordedScript {
-    pub fn to_script(self, delay: Duration) -> DynScript {
+    pub fn into_script(self, delay: Duration) -> DynScript {
         Box::new(
             self.into_iter()
                 .map(to_command)
