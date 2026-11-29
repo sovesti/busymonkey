@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Check, ChevronDown};
 use dioxus_primitives::select::{
@@ -11,11 +13,12 @@ pub use dioxus_primitives::select::SelectGroup;
 struct Styles;
 
 #[component]
-pub fn Select<T: Clone + PartialEq + 'static>(props: SelectProps<T>) -> Element {
+pub fn Select(props: SelectProps<String>) -> Element {
     let base = attributes!(div {
         class: Styles::dx_select
     });
     let merged = merge_attributes(vec![base, props.attributes]);
+    let labels: ReadSignal<HashMap<String, String>> = use_context();
 
     rsx! {
         select::Select {
@@ -31,7 +34,10 @@ pub fn Select<T: Clone + PartialEq + 'static>(props: SelectProps<T>) -> Element 
             typeahead_timeout: props.typeahead_timeout,
             attributes: merged,
             select::SelectTrigger { class: Styles::dx_select_trigger,
-                select::SelectValue {}
+                select::SelectValue {
+                    class: "select-none",
+                    placeholder: use_memo(move || label(props.value, labels).unwrap()),
+                }
                 ChevronDown {
                     class: "dx-select-expand-icon",
                     size: "20px",
@@ -41,6 +47,13 @@ pub fn Select<T: Clone + PartialEq + 'static>(props: SelectProps<T>) -> Element 
             select::SelectList { class: Styles::dx_select_list, {props.children} }
         }
     }
+}
+
+fn label(
+    value: Option<ReadSignal<Option<String>>>,
+    labels: ReadSignal<HashMap<String, String>>,
+) -> Option<String> {
+    Some(labels.get(&value?()?)?.clone())
 }
 
 #[component]

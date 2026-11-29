@@ -19,7 +19,7 @@ impl ButtonVariant {
         match self {
             ButtonVariant::Primary => "bg-surface0 text-text enabled:hover:bg-surface1",
             ButtonVariant::Solid => {
-                "bg-peach2 text-base enabled:hover:bg-peach1 enabled:hover:text-mantle disabled:bg-crust disabled:text-text"
+                "bg-peach2 text-base enabled:hover:bg-peach1 enabled:hover:text-mantle disabled:bg-crust disabled:text-overlay0"
             }
             ButtonVariant::Ghost => "bg-mantle text-text enabled:hover:bg-crust disabled:bg-crust",
         }

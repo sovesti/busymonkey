@@ -36,7 +36,13 @@ impl RecordedScript {
 }
 
 fn to_command(token: Token) -> Command {
-    todo!()
+    Command::Single(match token {
+        Token::Key(key, direction) => MicroCommand::Key(key, direction),
+        Token::Button(button, direction) => MicroCommand::MouseButton(button, direction),
+        Token::MoveMouse(x, y, _) => MicroCommand::MoveToPosition(x, y, Duration::from_secs(1)),
+        Token::Scroll(x, axis) => MicroCommand::Scroll(x, axis),
+        _ => panic!("wrong token"),
+    })
 }
 
 impl IntoIterator for RecordedScript {

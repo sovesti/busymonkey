@@ -25,8 +25,7 @@ pub fn TemplatesView() -> Element {
     use_recording(storage);
     rsx! {
         div { class: "flex flex-col min-h-0 items-center m-1",
-            div {
-                class: "flex flex-row justify-end m-1 gap-4",
+            div { class: "flex flex-row justify-end m-1 gap-4",
                 Button {
                     variant: ButtonVariant::Ghost,
                     disabled: !running(),
@@ -37,10 +36,22 @@ pub fn TemplatesView() -> Element {
                     variant: ButtonVariant::Solid,
                     disabled: running(),
                     onclick: move |_| {
-                        if let Some(recorded) = recorded() {
-                            recorded.tokens().write().as_mut().extend_from_slice(storage.delegate().delegate().all()().into_iter().map(|t| t.token().clone()).collect::<Vec<_>>().as_slice());
-                            save.call();
-                        }
+                        recorded.tokens().write().as_mut().clear();
+                        recorded
+                            .tokens()
+                            .write()
+                            .as_mut()
+                            .extend_from_slice(
+                                storage
+                                    .delegate()
+                                    .delegate()
+                                    .all()()
+                                    .into_iter()
+                                    .map(|t| t.token().clone())
+                                    .collect::<Vec<_>>()
+                                    .as_slice(),
+                            );
+                        save.call();
                     },
                     "Save"
                 }

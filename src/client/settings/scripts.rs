@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use dioxus::prelude::*;
 
 use super::persistence::{use_save_settings, use_settings};
@@ -16,44 +18,53 @@ use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory
 #[component]
 pub fn ScriptSettingsView() -> Element {
     let mut save = use_save_settings::<ScriptSettingsRegistry>();
+    let registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
-        if let Some(mut registry) = *use_settings::<ScriptSettingsRegistry>().read() {
-            div { class: "flex flex-row bg-inherit justify-start gap-4",
-                ScriptSelection { registry }
-                SettingsForm { save, registry }
-            }
+        div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-4",
+            ScriptSelection { registry }
+            SettingsForm { save, registry }
         }
     }
 }
 
 #[component]
 fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
-    let chosen = registry.chosen().cloned();
-    let scripts = inventory::iter::<ScriptFactory>
+    let chosen = use_memo(move || Some(registry.chosen()()));
+    provide_context(use_labels());
+    rsx! {
+        div { class: "flex flex-col w-96 min-h-0 bg-inherit gap-4",
+            ScriptHint {}
+            Select {
+                value: Some(chosen.into()),
+                on_value_change: move |value: Option<String>| registry.choose(value.unwrap()),
+                {iter_factories()}
+            }
+            if chosen().is_some_and(|c| c == "recorded") {
+                RecordedScriptPreview {}
+            }
+        }
+    }
+}
+
+fn use_labels() -> ReadSignal<HashMap<String, String>> {
+    use_memo(|| {
+        inventory::iter::<ScriptFactory>
+            .into_iter()
+            .map(|factory| (factory.key(), factory.label()))
+            .collect()
+    })
+    .into()
+}
+
+fn iter_factories() -> impl Iterator<Item = Result<VNode, RenderError>> {
+    inventory::iter::<ScriptFactory>
         .into_iter()
         .enumerate()
         .map(|(i, factory)| {
             rsx! {
                 FactorySelectOption { i, name: factory.key(), label: factory.label() }
             }
-        });
-    rsx! {
-        div { class: "flex flex-col w-96 bg-inherit gap-4",
-            ScriptHint {}
-            Select::<String> {
-                default_value: chosen.clone(),
-                on_value_change: move |value: Option<String>| {
-                    if let Some(value) = value {
-                        registry.choose(value);
-                    }
-                },
-                {scripts}
-            }
-            if chosen == "recorded" {
-                RecordedScriptPreview {}
-            }
-        }
-    }
+        })
 }
 
 #[component]

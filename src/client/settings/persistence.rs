@@ -6,19 +6,17 @@ use serde::{Serialize, de::DeserializeOwned};
 
 use crate::client;
 
-pub fn use_settings<T: SettingsCategory>() -> Resource<Store<T>> {
-    use_context::<Resource<Store<T>>>()
+pub fn use_settings<T: SettingsCategory>() -> Store<T> {
+    use_context::<Store<T>>()
 }
 
 pub fn use_save_settings<T: SettingsCategory>() -> Action<(), ()> {
     let settings = use_settings::<T>();
     use_action(move || async move {
-        if let Some(ready) = settings().map(|ready| ready()) {
-            ready.try_save().await.map_err(|err| {
-                consume_toast().error(format!("Problems with saving: {err}"), two_secs());
-                err
-            })?;
-        }
+        settings().try_save().await.map_err(|err| {
+            consume_toast().error(format!("Problems with saving: {err}"), two_secs());
+            err
+        })?;
         consume_toast().info("Saved successfully".to_owned(), two_secs());
         Ok::<(), anyhow::Error>(())
     })
