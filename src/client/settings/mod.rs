@@ -4,6 +4,9 @@ use persistence::SettingsCategory;
 use registry::ScriptSettingsRegistry;
 use shortcut::ShortuctSettingsView;
 
+use crate::client::components::{Skeleton, SkeletonCol, SkeletonRow};
+use crate::client::templates::persistence::PersistentRecordedScript;
+
 pub(crate) mod duration;
 pub(crate) mod float;
 pub(crate) mod persistence;
@@ -20,7 +23,37 @@ pub fn SettingsView() -> Element {
 
 #[component]
 pub fn SettingsProvider(children: Element) -> Element {
-    let settings = use_resource(ScriptSettingsRegistry::load_or_default);
+    rsx! {
+        SuspenseBoundary {
+            fallback: |_| rsx! {
+                SkeletonView {}
+            },
+            SettingsProviderInner { children }
+        }
+    }
+}
+
+#[component]
+fn SkeletonView() -> Element {
+    rsx! {
+        SkeletonRow {
+            Skeleton { class: "w-12 h-112" }
+            SkeletonCol {
+                Skeleton { class: "w-128 h-12" }
+                SkeletonRow {
+                    Skeleton { class: "w-82 h-96" }
+                    Skeleton { class: "w-42 h-96" }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn SettingsProviderInner(children: Element) -> Element {
+    let settings = use_resource(ScriptSettingsRegistry::load_or_default).suspend()?();
+    use_context_provider(|| settings);
+    let settings = use_resource(PersistentRecordedScript::load_or_default).suspend()?();
     use_context_provider(|| settings);
     children
 }
