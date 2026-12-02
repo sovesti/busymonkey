@@ -58,7 +58,7 @@ impl<S: RecordingStorage> Profile<S> {
 
     fn maybe_measure_speed(&mut self, next: TimedToken) {
         if let Some(next) = TimedPosition::new(&next) {
-            self.measure_speed(next.clone());
+            self.measure_speed(next);
         }
         self.delegate.add(Ok(next));
     }
