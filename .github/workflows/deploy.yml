@@ -29,7 +29,7 @@ jobs:
 
           registry="${REGISTRY_ADDRESS%/}"
 
-          if [[ -z "$registry" || "$registry" == *"://"* || "$registry" == *"/"* ]]; then
+          if [[ -z "$registry" || "$registry" == *"://"* ]]; then
             echo "REGISTRY_ADDRESS must contain a registry host and optional port" >&2
             exit 1
           fi
