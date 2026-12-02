@@ -5,11 +5,13 @@ use registry::ScriptSettingsRegistry;
 use shortcut::ShortuctSettingsView;
 
 use crate::client::components::{Skeleton, SkeletonCol, SkeletonRow};
+use crate::client::settings::profile::PersistentProfile;
 use crate::client::templates::persistence::PersistentRecordedScript;
 
 pub(crate) mod duration;
 pub(crate) mod float;
 pub(crate) mod persistence;
+pub(crate) mod profile;
 pub(crate) mod registry;
 pub(crate) mod scripts;
 pub(crate) mod shortcut;
@@ -54,6 +56,8 @@ fn SettingsProviderInner(children: Element) -> Element {
     let settings = use_resource(ScriptSettingsRegistry::load_or_default).suspend()?();
     use_context_provider(|| settings);
     let settings = use_resource(PersistentRecordedScript::load_or_default).suspend()?();
+    use_context_provider(|| settings);
+    let settings = use_resource(PersistentProfile::load_or_default).suspend()?();
     use_context_provider(|| settings);
     children
 }

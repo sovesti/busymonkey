@@ -2,13 +2,18 @@ use enigo::agent::Agent;
 use tokio::time::Instant;
 
 use crate::monkey::engine;
+use crate::monkey::profile::MonkeyProfile;
 use crate::monkey::script::{
     TokenProto,
     command::DynScript,
     user::{Init, TakeSnap, UserBuilder, UserCommandDispatcher, fallback},
 };
 
-pub async fn start_script(script: anyhow::Result<DynScript>) -> anyhow::Result<()> {
+pub async fn start_script(
+    script: anyhow::Result<DynScript>,
+    profile: MonkeyProfile,
+) -> anyhow::Result<()> {
+    println!("profile: {profile:?}");
     let mut engine = engine::default_engine()?;
     let user = UserBuilder::default().build();
     let init = Init {
