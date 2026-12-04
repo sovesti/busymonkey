@@ -7,21 +7,31 @@ use dioxus_icons::lucide::{Keyboard, Mouse, MousePointer2, MousePointerClick};
 
 use crate::client::components::{Button, ButtonVariant};
 use crate::client::settings::persistence::{use_save_settings, use_settings};
+use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
 use crate::client::templates::persistence::{
     PersistentRecordedScript, PersistentRecordedScriptStoreExt,
 };
 use crate::monkey::model::{TimedToken, Token};
+use crate::monkey::profile::CalculateUserProfile;
+use crate::monkey::profile::recorded::RecordedProfile;
 use crate::monkey::record::storage::linear::{Linear, LinearStoreExt};
+use crate::monkey::record::storage::profiling::{Profile, ProfileStoreExt};
 use crate::monkey::record::storage::stoppable::{Stoppable, StoppableStoreExt};
 use crate::monkey::record::storage::truncate::{TruncateMoves, TruncateMovesStoreExt};
 use crate::monkey::record::use_recording;
+
+type Recording = Store<Stoppable<TruncateMoves<Profile<Linear>>>>;
 
 #[component]
 pub fn TemplatesView() -> Element {
     let mut running = use_signal(|| true);
     let storage = use_storage(running.into());
     let mut recorded = use_settings::<PersistentRecordedScript>();
-    let mut save = use_save_settings::<PersistentRecordedScript>();
+    let mut profile = use_settings::<PersistentProfile>();
+    let mut saves = (
+        use_save_settings::<PersistentRecordedScript>(),
+        use_save_settings::<PersistentProfile>(),
+    );
     use_recording(storage);
     rsx! {
         div { class: "flex flex-col min-h-0 items-center m-1",
@@ -35,30 +45,32 @@ pub fn TemplatesView() -> Element {
                 Button {
                     variant: ButtonVariant::Solid,
                     disabled: running(),
-                    onclick: move |_| {
-                        recorded.tokens().write().as_mut().clear();
-                        recorded
-                            .tokens()
-                            .write()
-                            .as_mut()
-                            .extend_from_slice(
-                                storage
-                                    .delegate()
-                                    .delegate()
-                                    .all()()
-                                    .into_iter()
-                                    .map(|t| t.token().clone())
-                                    .collect::<Vec<_>>()
-                                    .as_slice(),
-                            );
-                        save.call();
-                    },
+                    onclick: move |_| use_save_recorded(saves, recorded, profile, storage),
                     "Save"
                 }
             }
-            TokensTable { store: storage.delegate().delegate().all() }
+            TokensTable { store: storage.delegate().delegate().delegate().all() }
         }
     }
+}
+
+fn use_save_recorded(
+    mut saves: (Action<(), ()>, Action<(), ()>),
+    mut recorded: Store<PersistentRecordedScript>,
+    mut profile: Store<PersistentProfile>,
+    storage: Recording,
+) {
+    recorded.tokens().write().as_mut().clear();
+    recorded.tokens().write().as_mut().extend_from_slice(
+        storage.delegate().delegate().delegate().all()()
+            .into_iter()
+            .map(|t| t.token().clone())
+            .collect::<Vec<_>>()
+            .as_slice(),
+    );
+    profile.record(&RecordedProfile(storage.delegate().delegate()()));
+    saves.0.call();
+    saves.1.call();
 }
 
 #[component]
@@ -96,8 +108,8 @@ fn TokenRow(token: ReadSignal<TimedToken>) -> Element {
     }
 }
 
-fn use_storage(stopped: ReadSignal<bool>) -> Store<Stoppable<TruncateMoves<Linear>>> {
-    use_store(move || Stoppable::new(TruncateMoves::new(Linear::new()), stopped))
+fn use_storage(stopped: ReadSignal<bool>) -> Recording {
+    use_store(move || Stoppable::new(TruncateMoves::new(Profile::new(Linear::new())), stopped))
 }
 
 #[component]

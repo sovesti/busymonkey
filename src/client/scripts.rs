@@ -2,10 +2,12 @@ use dioxus::prelude::*;
 
 use crate::client::components::Button;
 use crate::client::settings::persistence::use_settings;
+use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreExt};
 use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
+use crate::monkey::profile::MonkeyProfile;
 use crate::monkey::script::start_script;
 use crate::scripts::api::available_scripts;
 
@@ -47,6 +49,7 @@ pub fn ScriptsView() -> Element {
 
 fn use_start_script(mut access_denied: Signal<bool>) -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
+    let profile = use_settings::<PersistentProfile>().inner();
     use_action(move || async move {
         access_denied.set(false);
         let chosen = registry.chosen().cloned();
@@ -59,7 +62,7 @@ fn use_start_script(mut access_denied: Signal<bool>) -> Action<(), ()> {
         let script = factory
             .ok_or_else(|| anyhow::anyhow!("no factory for {chosen}"))?
             .create_from_data(settings);
-        start_script(script).await
+        start_script(script, profile()).await
     })
 }
 

@@ -84,6 +84,10 @@ impl CursorBuf {
         self.buf.back()
     }
 
+    pub fn actual(&self) -> CursorState {
+        self.cur.0
+    }
+
     pub fn handle_token(
         &mut self,
         token: CursorToken,
