@@ -2,6 +2,7 @@ mod auth;
 mod components;
 #[cfg(feature = "desktop")]
 pub(crate) mod desktop;
+mod home;
 mod scripts;
 mod settings;
 mod templates;

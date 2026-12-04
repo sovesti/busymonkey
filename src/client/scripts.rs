@@ -11,18 +11,17 @@ use crate::monkey::script::start_script;
 
 #[component]
 pub fn ScriptsView() -> Element {
-    #[cfg(feature = "desktop")]
-    use_shortcut_on_desktop(use_start_script());
+    let script = use_context::<Action<(), ()>>();
 
     rsx! {
         ScriptSettingsView {}
-        if let Some(Err(err)) = use_start_script().value() {
+        if let Some(Err(err)) = script.value() {
             p { class: "text-red", {err.to_string()} }
         }
     }
 }
 
-fn use_start_script() -> Action<(), ()> {
+pub(crate) fn use_start_script() -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
     let profile = use_settings::<PersistentProfile>().inner();
     use_action(move || start_script(registry.create_with_settings(), profile()))
@@ -38,7 +37,7 @@ fn toggle_script(script: &mut Action<(), ()>) {
 }
 
 #[cfg(feature = "desktop")]
-fn use_shortcut_on_desktop(mut script: Action<(), ()>) {
+pub(crate) fn use_shortcut_on_desktop(mut script: Action<(), ()>) {
     use dioxus::desktop::tao::keyboard::ModifiersState;
 
     dioxus::desktop::use_global_shortcut(
