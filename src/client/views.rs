@@ -1,5 +1,10 @@
 use std::fmt::{self, Display};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+#[cfg(not(feature = "web"))]
+use std::time::Instant;
+#[cfg(feature = "web")]
+use wasmtimer::std::Instant;
 
 use crate::client::components::{
     Button, ButtonAlignment, ButtonSize, ButtonVariant, SidebarContent, ToastProvider, use_sidebar,

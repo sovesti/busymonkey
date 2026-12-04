@@ -1,4 +1,9 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+#[cfg(not(feature = "web"))]
+use std::time::Instant;
+#[cfg(feature = "web")]
+use wasmtimer::std::Instant;
 
 use dioxus::prelude::*;
 use dioxus_icons::lucide::Clock3;
@@ -12,7 +17,12 @@ pub fn HomeView() -> Element {
 
     use_future(move || async move {
         loop {
+            #[cfg(not(feature = "web"))]
             tokio::time::sleep(Duration::from_secs(1)).await;
+
+            #[cfg(feature = "web")]
+            wasmtimer::tokio::sleep(Duration::from_secs(1)).await;
+
             now.set(Instant::now());
         }
     });
