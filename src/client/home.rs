@@ -29,59 +29,40 @@ pub fn HomeView() -> Element {
     let time = format!("{hours:02}:{minutes:02}:{seconds:02}");
 
     rsx! {
-        div {
-            class: "m-5 rounded-2xl bg-[#e5e8f0] p-8 text-[#444b5a] shadow-sm",
+        div { class: "m-5 rounded-2xl bg-[#e5e8f0] p-8 text-[#444b5a] shadow-sm",
 
-            div {
-                class: "flex items-center justify-between gap-4",
+            div { class: "flex items-center justify-between gap-4",
 
-                h1 {
-                    class: "text-2xl font-semibold",
-                    "Home"
-                }
+                h1 { class: "text-2xl font-semibold", "Home" }
 
                 if script.pending() {
-                    div {
-                        class: "flex items-center gap-3 text-lg font-medium text-green-600",
+                    div { class: "flex items-center gap-3 text-lg font-medium text-green-600",
 
-                        span {
-                            class: "h-3 w-3 rounded-full bg-green-500"
-                        }
+                        span { class: "h-3 w-3 rounded-full bg-green-500" }
 
                         "Running"
                     }
                 } else {
-                    div {
-                        class: "flex items-center gap-3 text-lg font-medium text-[#687386]",
+                    div { class: "flex items-center gap-3 text-lg font-medium text-[#687386]",
 
-                        span {
-                            class: "h-3 w-3 rounded-full bg-[#939aaa]"
-                        }
+                        span { class: "h-3 w-3 rounded-full bg-[#939aaa]" }
 
                         "Stopped"
                     }
                 }
             }
 
-            h2 {
-                class: "mt-8 text-lg font-semibold",
-                "Script statistics"
-            }
+            h2 { class: "mt-8 text-lg font-semibold", "Script statistics" }
 
-            div {
-                class: "mt-10",
+            div { class: "mt-10",
 
-                div {
-                    class: "flex items-center gap-3 text-[#687386]",
+                div { class: "flex items-center gap-3 text-[#687386]",
 
                     Clock3 { size: 20 }
                     span { "Elapsed time" }
                 }
 
-                p {
-                    class: "mt-4 text-3xl font-semibold tabular-nums",
-                    "{time}"
-                }
+                p { class: "mt-4 text-3xl font-semibold tabular-nums", "{time}" }
             }
         }
     }
