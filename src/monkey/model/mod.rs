@@ -29,6 +29,14 @@ impl TimedToken {
         let local: DateTime<Local> = (DateTime::UNIX_EPOCH + self.timestamp()).into();
         local.format("%H:%M:%S").to_string()
     }
+
+    pub fn is_zero_scroll(&self) -> bool {
+        matches!(self.token(), Token::Scroll(x, _) if *x == 0)
+    }
+
+    pub fn is_abs_move(&self) -> bool {
+        matches!(self.token(), Token::MoveMouse(_, _, Coordinate::Abs))
+    }
 }
 
 impl Display for TimedToken {

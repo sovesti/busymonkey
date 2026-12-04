@@ -1,10 +1,12 @@
 use dioxus::prelude::*;
 
 use crate::client::settings::persistence::use_settings;
+use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreExt};
 use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
+use crate::monkey::profile::MonkeyProfile;
 use crate::monkey::script::start_script;
 
 #[component]
@@ -22,7 +24,8 @@ pub fn ScriptsView() -> Element {
 
 fn use_start_script() -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
-    use_action(move || start_script(registry.create_with_settings()))
+    let profile = use_settings::<PersistentProfile>().inner();
+    use_action(move || start_script(registry.create_with_settings(), profile()))
 }
 
 #[cfg(feature = "desktop")]

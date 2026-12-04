@@ -3,6 +3,7 @@ use dioxus::prelude::*;
 use crate::monkey::model::TimedToken;
 
 pub(crate) mod linear;
+pub(crate) mod profiling;
 pub(crate) mod stoppable;
 pub(crate) mod truncate;
 

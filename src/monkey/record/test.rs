@@ -6,6 +6,7 @@ use tokio_stream::{StreamExt, iter, pending};
 use crate::monkey::model::{Button, Coordinate, Direction, TimedToken, Token};
 use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::Linear;
+use crate::monkey::record::storage::profiling::Profile;
 use crate::monkey::record::storage::truncate::TruncateMoves;
 use crate::monkey::record::{InputChannel, record_channel};
 
@@ -66,6 +67,25 @@ pub async fn flushes_on_non_move() {
     );
 }
 
+#[tokio::test]
+pub async fn calculates_speed() {
+    let storage = record_to_fake(
+        Profile::new(Linear::new()),
+        FakeChannel(vec![
+            Token::MoveMouse(0, 200, Coordinate::Abs),
+            Token::MoveMouse(0, 400, Coordinate::Abs),
+            Token::MoveMouse(0, 600, Coordinate::Abs),
+        ]),
+    )
+    .await;
+    assert!(
+        storage
+            .lock()
+            .average_speed()
+            .is_some_and(|avg| (avg - 200.0).abs() < 0.01)
+    );
+}
+
 fn tokens(storage: &Linear) -> Vec<Token> {
     storage
         .all()
@@ -93,12 +113,12 @@ struct FakeChannel(Vec<Token>);
 
 impl InputChannel for FakeChannel {
     fn subscribe(&self) -> DynTokenStream {
-        Box::pin(iter(self.0.clone().into_iter().map(timed).map(Ok)).chain(pending()))
+        Box::pin(iter(self.0.clone().into_iter().enumerate().map(timed).map(Ok)).chain(pending()))
     }
 }
 
-fn timed(token: Token) -> TimedToken {
-    TimedToken::new(Duration::ZERO, token)
+fn timed((i, token): (usize, Token)) -> TimedToken {
+    TimedToken::new(Duration::from_secs(1) * (i as u32), token)
 }
 
 #[derive(Clone)]
