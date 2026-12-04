@@ -87,6 +87,10 @@ impl UserState {
     pub fn cursor(&self) -> Option<&CursorState> {
         self.cursor.visible()
     }
+
+    pub fn cursor_actual(&self) -> CursorState {
+        self.cursor.actual()
+    }
 }
 
 /// TokenProto that reads state from and passes tokens through a `UserState`

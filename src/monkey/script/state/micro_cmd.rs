@@ -12,7 +12,7 @@ impl MicroCmd {
     pub fn new(cmd: MicroCommand, state: &UserState) -> Self {
         Self {
             inner: match cmd {
-                MicroCommand::MoveToPosition(x, y, duration) => Box::new(smooth_move(state, x, y, duration)),
+                MicroCommand::MoveToPosition(x, y) => Box::new(smooth_move(state, x, y)),
                 MicroCommand::MouseButton(btn, dir) => {
                     Box::new(Once::new(state, PreToken::Click(ClickToken { btn, dir })))
                 }

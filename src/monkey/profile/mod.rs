@@ -37,7 +37,7 @@ impl CalculateUserProfile for UserProfile {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct UserProfile {
-    speed: f32, // px/s
+    pub speed: f32, // px/s
 }
 
 impl UserProfile {

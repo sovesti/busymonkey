@@ -8,7 +8,7 @@ use std::{
 #[derive(Clone)]
 pub enum MicroCommand {
     Idle(Duration),
-    MoveToPosition(i32, i32, Duration),
+    MoveToPosition(i32, i32),
     MouseButton(Button, Direction),
     Key(Key, Direction),
     Scroll(i32, Axis),

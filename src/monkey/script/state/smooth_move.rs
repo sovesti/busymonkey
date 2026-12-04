@@ -12,9 +12,8 @@ pub fn smooth_move(
     state: &UserState,
     x: i32,
     y: i32,
-    duration: Duration,
 ) -> impl UserTokenProto + 'static {
-    PollRateYield::new(state, SmoothMoveIter::new(state, x, y, duration))
+    PollRateYield::new(state, SmoothMoveIter::new(state, x, y))
 }
 
 struct SmoothMoveIter {
@@ -28,12 +27,13 @@ fn smoothstep(x: f32) -> f32 {
 }
 
 impl SmoothMoveIter {
-    pub fn new(state: &UserState, x: i32, y: i32, duration: Duration) -> Self {
+    pub fn new(state: &UserState, x: i32, y: i32) -> Self {
         let target = Vector::from_coords((x, y));
         let start = (
             state.now(),
-            state.cursor().map_or(Vector::zero(), |cp| cp.pos),
+            state.cursor_actual().pos,
         );
+        let duration = Duration::from_secs_f32((target - start.1).len() / state.cfg().avg_speed);
         Self {
             target,
             start,
