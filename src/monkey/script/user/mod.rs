@@ -6,13 +6,15 @@ mod dispatcher;
 mod init;
 mod keyboard;
 mod reaction_buf;
+mod scroll;
 mod state;
 
-pub use cfg::{UserBuilder, UserCfg};
+pub use cfg::UserCfg;
 pub use click::ClickToken;
 pub use command_into_proto::{CommandIntoProto, fallback};
 pub use cursor::{CursorState, CursorToken};
 pub use dispatcher::UserCommandDispatcher;
 pub use init::{FromInit, Init, TakeSnap};
 pub use keyboard::KeyboardToken;
+pub use scroll::ScrollToken;
 pub use state::{PreToken, UserState, UserTokenProto};

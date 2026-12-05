@@ -1,15 +1,17 @@
-use enigo::{Button, Direction, Key};
+use enigo::{Axis, Button, Direction, Key, agent::Token};
 use std::{
     iter::{Iterator, once, repeat},
     time::Duration,
 };
 
 /// Middle-level commands to be turned into sequence of `Token`s
+#[derive(Clone)]
 pub enum MicroCommand {
     Idle(Duration),
-    MoveToRect(i32, i32, i32, i32),
+    MoveToPosition(i32, i32),
     MouseButton(Button, Direction),
     Key(Key, Direction),
+    Scroll(i32, Axis),
 }
 
 impl MicroCommand {
@@ -26,10 +28,12 @@ impl MicroCommand {
 /// additional semantics, which interpreter may or may not use.
 ///
 /// Must have a fallback to a sequence of microcommands (`into_micros` method)
+#[derive(Clone)]
 #[non_exhaustive]
 pub enum Command {
     Single(MicroCommand),
     Shortcut(Vec<Key>),
+    Text(String),
 }
 
 impl Command {
@@ -45,6 +49,7 @@ impl Command {
                         keys.into_iter().map(move |key| MicroCommand::Key(key, dir))
                     }),
             ),
+            Command::Text(txt) => todo!(),
         }
     }
 }
