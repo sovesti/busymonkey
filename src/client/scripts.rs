@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use dioxus::prelude::*;
 
 use crate::client::components::Button;
@@ -7,8 +9,8 @@ use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
+use crate::monkey::Instant;
 use crate::monkey::script::start_script;
-use crate::monkey::{Duration, Instant};
 use crate::scripts::api::available_scripts;
 
 #[component]
