@@ -37,7 +37,9 @@ fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
         div { class: "flex flex-col w-96 min-h-0 bg-inherit gap-4",
             ScriptHint {}
             SuspenseBoundary {
-                fallback: |_| rsx! { Skeleton { class: "w-84 h-8" } },
+                fallback: |_| rsx! {
+                    Skeleton { class: "w-84 h-8" }
+                },
                 ErrorBoundary {
                     handle_error: |err| {
                         error!("{err:?}");
