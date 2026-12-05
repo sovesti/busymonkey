@@ -1,27 +1,111 @@
 use dioxus::prelude::*;
 
+use crate::client::components::Button;
 use crate::client::settings::persistence::use_settings;
+use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreExt};
 use crate::client::settings::registry::{
-    ScriptSettingsRegistry, ScriptSettingsRegistryStoreImplExt,
+    ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
 use crate::monkey::script::start_script;
+use crate::monkey::{Duration, Instant};
+use crate::scripts::api::available_scripts;
+
+#[component]
+pub fn StartScriptProvider(children: Element) -> Element {
+    let script = ScriptStartHandle::new();
+    use_context_provider(move || script);
+    use_effect(move || script.update_elapsed());
+    #[cfg(feature = "desktop")]
+    use_shortcut_on_desktop(script.restart);
+    rsx! {
+        {children}
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct ScriptStartHandle {
+    restart: Action<(), ()>,
+    started: Signal<Option<Instant>>,
+    elapsed: Signal<Duration>,
+    denied: Signal<bool>,
+}
+
+impl ScriptStartHandle {
+    pub fn new() -> Self {
+        let denied = Signal::new(false);
+        Self {
+            restart: use_start_script(denied),
+            started: Signal::new(None),
+            elapsed: Signal::new(Duration::ZERO),
+            denied,
+        }
+    }
+
+    fn update_elapsed(mut self) {
+        let running = self.restart.pending();
+        let start = *self.started.peek();
+
+        match (running, start) {
+            (true, None) => {
+                self.elapsed.set(Duration::ZERO);
+                self.started.set(Some(Instant::now()));
+            }
+            (false, Some(start)) => {
+                self.elapsed.set(start.elapsed());
+                self.started.set(None);
+            }
+            _ => {}
+        }
+    }
+
+    pub fn started(&self) -> Signal<Option<Instant>> {
+        self.started
+    }
+
+    pub fn elapsed(&self) -> Signal<Duration> {
+        self.elapsed
+    }
+
+    pub fn running(&self) -> bool {
+        self.restart.pending()
+    }
+}
 
 #[component]
 pub fn ScriptsView() -> Element {
-    let script = use_context::<Action<(), ()>>();
-
+    let mut script = use_context::<ScriptStartHandle>();
     rsx! {
         ScriptSettingsView {}
-        if let Some(Err(err)) = script.value() {
+        if *script.denied.read() {
+            dialog { open: true, class: "fixed inset-0 m-auto p-4",
+                p { "This script is not available for your account." }
+                Button { onclick: move |_| script.denied.set(false), "OK" }
+            }
+        }
+        if let Some(Err(err)) = script.restart.value() {
             p { class: "text-red", {err.to_string()} }
         }
     }
 }
 
-pub(crate) fn use_start_script() -> Action<(), ()> {
+fn use_start_script(mut access_denied: Signal<bool>) -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
-    use_action(move || start_script(registry.create_with_settings()))
+    let profile = use_settings::<PersistentProfile>().inner();
+    use_action(move || async move {
+        access_denied.set(false);
+        let chosen = registry.chosen().cloned();
+        let factory = registry.chosen_factory();
+        let settings = registry.current_settings();
+        if !available_scripts().await?.contains(&chosen) {
+            access_denied.set(true);
+            return Ok(());
+        }
+        let script = factory
+            .ok_or_else(|| anyhow::anyhow!("no factory for {chosen}"))?
+            .create_from_data(settings);
+        start_script(script, profile()).await
+    })
 }
 
 #[cfg(feature = "desktop")]

@@ -1,21 +1,25 @@
-use crate::monkey::{Instant, model::Token};
+use crate::monkey::{Instant, model::Token, profile::MonkeyProfile};
 
 mod command;
 #[cfg(feature = "desktop")]
 mod run;
+#[cfg(feature = "desktop")]
+mod secret;
 #[cfg(feature = "desktop")]
 mod smooth_wander;
 #[cfg(feature = "desktop")]
 mod state;
 #[cfg(feature = "desktop")]
 mod user;
-#[cfg(feature = "desktop")]
-mod util;
+pub(crate) mod util;
 
 #[cfg(feature = "desktop")]
 pub use run::start_script;
 #[cfg(not(feature = "desktop"))]
-pub async fn start_script(script: anyhow::Result<DynScript>) -> anyhow::Result<()> {
+pub async fn start_script(
+    script: anyhow::Result<DynScript>,
+    profile: MonkeyProfile,
+) -> anyhow::Result<()> {
     anyhow::bail!("Can only run scripts on desktop")
 }
 pub use command::{Command, DynScript, MicroCommand};

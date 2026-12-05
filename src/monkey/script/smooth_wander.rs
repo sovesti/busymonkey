@@ -82,9 +82,7 @@ impl Iterator for SmoothWanderScript {
                 let x = self.rng.random_range(range_x);
                 let y = self.rng.random_range(range_y);
                 println!("move to pos");
-                Command::Single(MicroCommand::MoveToPosition(
-                    x, y, Duration::from_millis(1000)
-                ))
+                Command::Single(MicroCommand::MoveToPosition(x, y))
             },
             SmoothWanderPhase::Click => {
                 println!("click");

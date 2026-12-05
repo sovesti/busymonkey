@@ -1,14 +1,9 @@
 use std::fmt::{self, Display};
-use std::time::Duration;
-
-#[cfg(not(feature = "web"))]
-use std::time::Instant;
-#[cfg(feature = "web")]
-use wasmtimer::std::Instant;
 
 use crate::client::components::{
     Button, ButtonAlignment, ButtonSize, ButtonVariant, SidebarContent, ToastProvider, use_sidebar,
 };
+use crate::client::scripts::StartScriptProvider;
 use crate::client::templates::TemplatesView;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{BookDashed, CircleUser, Cog, House, ScrollText};
@@ -16,43 +11,12 @@ use dioxus_icons::lucide::{BookDashed, CircleUser, Cog, House, ScrollText};
 use super::auth::AuthView;
 use super::components::{Sidebar, SidebarHeader, SidebarInset, SidebarProvider, SidebarTrigger};
 use super::home::HomeView;
-#[cfg(feature = "desktop")]
-use super::scripts::use_shortcut_on_desktop;
-use super::scripts::{ScriptsView, use_start_script};
+use super::scripts::ScriptsView;
 use super::settings::SettingsView;
 
 #[component]
 pub fn ViewsInSidebar() -> Element {
     let current = use_signal(|| View::Scripts);
-
-    let script = use_start_script();
-    use_context_provider(|| script);
-
-    let mut started_at = use_signal(|| None::<Instant>);
-    use_context_provider(|| started_at);
-
-    let mut elapsed_on_stop = use_signal(|| Duration::ZERO);
-    use_context_provider(|| elapsed_on_stop);
-
-    use_effect(move || {
-        let running = script.pending();
-        let start = *started_at.peek();
-
-        match (running, start) {
-            (true, None) => {
-                elapsed_on_stop.set(Duration::ZERO);
-                started_at.set(Some(Instant::now()));
-            }
-            (false, Some(start)) => {
-                elapsed_on_stop.set(start.elapsed());
-                started_at.set(None);
-            }
-            _ => {}
-        }
-    });
-
-    #[cfg(feature = "desktop")]
-    use_shortcut_on_desktop(script);
 
     rsx! {
         SidebarProvider { default_open: false,
@@ -68,7 +32,9 @@ pub fn ViewsInSidebar() -> Element {
             }
             SidebarInset {
                 ToastProvider {
-                    CurrentView { current }
+                    StartScriptProvider {
+                        CurrentView { current }
+                    }
                 }
             }
         }
