@@ -36,7 +36,9 @@ pub fn Select(props: SelectProps<String>) -> Element {
             select::SelectTrigger { class: Styles::dx_select_trigger,
                 select::SelectValue {
                     class: "select-none",
-                    placeholder: use_memo(move || label(props.value, labels).unwrap()),
+                    placeholder: use_memo(move || {
+                        label(props.value, labels).unwrap_or_else(|| "Choose a script".to_owned())
+                    }),
                 }
                 ChevronDown {
                     class: "dx-select-expand-icon",

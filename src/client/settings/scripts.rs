@@ -1,11 +1,12 @@
 use std::collections::HashMap;
 
 use dioxus::prelude::*;
+use dioxus_icons::lucide;
 
 use super::persistence::{use_save_settings, use_settings};
 use super::registry::ScriptSettingsRegistry;
 use super::{duration, float};
-use crate::client::components::{Button, ButtonVariant, Select, SelectOption};
+use crate::client::components::{Button, ButtonVariant, Select, SelectOption, Skeleton};
 use crate::client::settings::registry::{
     ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
@@ -14,6 +15,7 @@ use crate::client::settings::shortcut::registry::{
 };
 use crate::client::templates::preview::RecordedScriptPreview;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
+use crate::scripts::api::available_scripts;
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
@@ -22,7 +24,7 @@ pub fn ScriptSettingsView() -> Element {
     rsx! {
         div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-4",
             ScriptSelection { registry }
-            SettingsForm { save, registry }
+            SettingsForm { key: "{registry.chosen()}", save, registry }
         }
     }
 }
@@ -34,14 +36,42 @@ fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
     rsx! {
         div { class: "flex flex-col w-96 min-h-0 bg-inherit gap-4",
             ScriptHint {}
-            Select {
-                value: Some(chosen.into()),
-                on_value_change: move |value: Option<String>| registry.choose(value.unwrap()),
-                {iter_factories()}
+            SuspenseBoundary {
+                fallback: |_| rsx! {
+                    Skeleton { class: "w-84 h-8" }
+                },
+                ErrorBoundary {
+                    handle_error: |err| {
+                        error!("{err:?}");
+                        rsx! { "An error occured while fetching scripts" }
+                    },
+                    ScriptSelectionControl { registry, chosen }
+                    if chosen().is_some_and(|c| c == "recorded") {
+                        RecordedScriptPreview {}
+                    }
+                }
             }
-            if chosen().is_some_and(|c| c == "recorded") {
-                RecordedScriptPreview {}
-            }
+        }
+    }
+}
+
+#[component]
+fn ScriptSelectionControl(
+    registry: Store<ScriptSettingsRegistry>,
+    chosen: Memo<Option<String>>,
+) -> Element {
+    let mut save = use_save_settings::<ScriptSettingsRegistry>();
+    let available = use_resource(available_scripts).suspend()?()?;
+    rsx! {
+        Select {
+            value: Some(chosen.into()),
+            disabled: !available.contains(&registry.chosen()()),
+            on_value_change: move |value: Option<String>| {
+                if let Some(value) = value {
+                    registry.choose(value);
+                }
+            },
+            {iter_factories(&available)}
         }
     }
 }
@@ -56,21 +86,35 @@ fn use_labels() -> ReadSignal<HashMap<String, String>> {
     .into()
 }
 
-fn iter_factories() -> impl Iterator<Item = Result<VNode, RenderError>> {
+fn iter_factories(available: &[String]) -> impl Iterator<Item = Result<VNode, RenderError>> {
     inventory::iter::<ScriptFactory>
         .into_iter()
         .enumerate()
-        .map(|(i, factory)| {
+        .map(move |(i, factory)| {
             rsx! {
-                FactorySelectOption { i, name: factory.key(), label: factory.label() }
+                FactorySelectOption {
+                    i,
+                    name: factory.key(),
+                    label: factory.label(),
+                    available: available.contains(&factory.key()),
+                }
             }
         })
 }
 
 #[component]
-fn FactorySelectOption(i: usize, name: String, label: String) -> Element {
+fn FactorySelectOption(i: usize, name: String, label: String, available: bool) -> Element {
     rsx! {
-        SelectOption::<String> { index: i, value: name, text_value: label.clone(), {label} }
+        SelectOption::<String> {
+            index: i,
+            value: name,
+            text_value: label.clone(),
+            disabled: !available,
+            {label}
+            if !available {
+                lucide::Lock { size: "1rem" }
+            }
+        }
     }
 }
 
