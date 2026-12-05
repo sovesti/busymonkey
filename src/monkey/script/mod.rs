@@ -2,6 +2,8 @@ use crate::monkey::{Instant, model::Token, profile::MonkeyProfile};
 
 mod command;
 #[cfg(feature = "desktop")]
+pub(crate) mod jitter;
+#[cfg(feature = "desktop")]
 mod run;
 #[cfg(feature = "desktop")]
 mod secret;
