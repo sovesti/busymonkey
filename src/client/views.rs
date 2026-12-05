@@ -1,21 +1,23 @@
 use std::fmt::{self, Display};
 
-use dioxus::prelude::*;
-use dioxus_icons::lucide::{BookDashed, CircleUser, Cog, ScrollText};
-
 use crate::client::components::{
     Button, ButtonAlignment, ButtonSize, ButtonVariant, SidebarContent, ToastProvider, use_sidebar,
 };
+use crate::client::scripts::StartScriptProvider;
 use crate::client::templates::TemplatesView;
+use dioxus::prelude::*;
+use dioxus_icons::lucide::{BookDashed, CircleUser, Cog, House, ScrollText};
 
 use super::auth::AuthView;
 use super::components::{Sidebar, SidebarHeader, SidebarInset, SidebarProvider, SidebarTrigger};
+use super::home::HomeView;
 use super::scripts::ScriptsView;
 use super::settings::SettingsView;
 
 #[component]
 pub fn ViewsInSidebar() -> Element {
     let current = use_signal(|| View::Scripts);
+
     rsx! {
         SidebarProvider { default_open: false,
             Sidebar {
@@ -30,7 +32,9 @@ pub fn ViewsInSidebar() -> Element {
             }
             SidebarInset {
                 ToastProvider {
-                    CurrentView { current }
+                    StartScriptProvider {
+                        CurrentView { current }
+                    }
                 }
             }
         }
@@ -58,6 +62,9 @@ fn ViewButton(view: View, mut current: Signal<View>) -> Element {
 #[component]
 fn CurrentView(current: Signal<View>) -> Element {
     match current() {
+        View::Home => rsx! {
+            HomeView {}
+        },
         View::Account => rsx! {
             AuthView {}
         },
@@ -75,6 +82,7 @@ fn CurrentView(current: Signal<View>) -> Element {
 
 fn views() -> Vec<View> {
     vec![
+        View::Home,
         View::Account,
         View::Scripts,
         View::Settings,
@@ -84,6 +92,7 @@ fn views() -> Vec<View> {
 
 #[derive(Clone, Copy, PartialEq)]
 enum View {
+    Home,
     Account,
     Scripts,
     Settings,
@@ -96,6 +105,7 @@ impl Display for View {
             f,
             "{}",
             match self {
+                View::Home => "Home",
                 View::Account => "Account",
                 View::Scripts => "Scripts",
                 View::Settings => "Settings",
@@ -108,6 +118,9 @@ impl Display for View {
 #[component]
 fn Icon(view: View) -> Element {
     match view {
+        View::Home => rsx! {
+            House {}
+        },
         View::Account => rsx! {
             CircleUser {}
         },

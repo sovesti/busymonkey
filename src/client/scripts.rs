@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use dioxus::prelude::*;
 
 use crate::client::components::Button;
@@ -7,26 +9,83 @@ use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
+use crate::monkey::Instant;
 use crate::monkey::script::start_script;
 use crate::scripts::api::available_scripts;
 
 #[component]
-pub fn ScriptsView() -> Element {
-    let mut access_denied = use_signal(|| false);
-    let start = use_start_script(access_denied);
-
+pub fn StartScriptProvider(children: Element) -> Element {
+    let script = ScriptStartHandle::new();
+    use_context_provider(move || script);
+    use_effect(move || script.update_elapsed());
     #[cfg(feature = "desktop")]
-    use_shortcut_on_desktop(start);
+    use_shortcut_on_desktop(script.restart);
+    rsx! {
+        {children}
+    }
+}
 
+#[derive(Clone, Copy)]
+pub struct ScriptStartHandle {
+    restart: Action<(), ()>,
+    started: Signal<Option<Instant>>,
+    elapsed: Signal<Duration>,
+    denied: Signal<bool>,
+}
+
+impl ScriptStartHandle {
+    pub fn new() -> Self {
+        let denied = Signal::new(false);
+        Self {
+            restart: use_start_script(denied),
+            started: Signal::new(None),
+            elapsed: Signal::new(Duration::ZERO),
+            denied,
+        }
+    }
+
+    fn update_elapsed(mut self) {
+        let running = self.restart.pending();
+        let start = *self.started.peek();
+
+        match (running, start) {
+            (true, None) => {
+                self.elapsed.set(Duration::ZERO);
+                self.started.set(Some(Instant::now()));
+            }
+            (false, Some(start)) => {
+                self.elapsed.set(start.elapsed());
+                self.started.set(None);
+            }
+            _ => {}
+        }
+    }
+
+    pub fn started(&self) -> Signal<Option<Instant>> {
+        self.started
+    }
+
+    pub fn elapsed(&self) -> Signal<Duration> {
+        self.elapsed
+    }
+
+    pub fn running(&self) -> bool {
+        self.restart.pending()
+    }
+}
+
+#[component]
+pub fn ScriptsView() -> Element {
+    let mut script = use_context::<ScriptStartHandle>();
     rsx! {
         ScriptSettingsView {}
-        if access_denied() {
+        if *script.denied.read() {
             dialog { open: true, class: "fixed inset-0 m-auto p-4",
                 p { "This script is not available for your account." }
-                Button { onclick: move |_| access_denied.set(false), "OK" }
+                Button { onclick: move |_| script.denied.set(false), "OK" }
             }
         }
-        if let Some(Err(err)) = start.value() {
+        if let Some(Err(err)) = script.restart.value() {
             p { class: "text-red", {err.to_string()} }
         }
     }
@@ -61,7 +120,7 @@ fn toggle_script(script: &mut Action<(), ()>) {
 }
 
 #[cfg(feature = "desktop")]
-fn use_shortcut_on_desktop(mut script: Action<(), ()>) {
+pub(crate) fn use_shortcut_on_desktop(mut script: Action<(), ()>) {
     use dioxus::desktop::tao::keyboard::ModifiersState;
 
     dioxus::desktop::use_global_shortcut(
