@@ -7,7 +7,6 @@ use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
-use crate::monkey::profile::MonkeyProfile;
 use crate::monkey::script::start_script;
 use crate::scripts::api::available_scripts;
 
