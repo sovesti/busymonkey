@@ -22,3 +22,8 @@ CREATE TABLE IF NOT EXISTS script(
   name TEXT NOT NULL,
   permission TEXT NOT NULL
 );
+
+INSERT INTO script (name, permission) VALUES
+  ('dummy', 'basic'),
+  ('recorded', 'basic'),
+  ('secret', 'vip');

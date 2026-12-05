@@ -7,11 +7,14 @@ use dioxus::server::axum::Extension;
 
 #[get("/scripts", auth: AxumSession, Extension(scripts): Extension<DynScripts>)]
 pub async fn available_scripts() -> Result<Vec<String>, HttpError> {
-    match auth.current_user.as_ref().and_then(|x| x.permission()) {
-        Some(permission) => scripts
-            .get_available_scripts(permission)
-            .await
-            .or_internal_server_error("ooops, try again"),
-        None => HttpError::unauthorized("Sign in, please"),
-    }
+    let permission = auth
+        .current_user
+        .as_ref()
+        .and_then(|x| x.permission())
+        .cloned()
+        .unwrap_or_default();
+    scripts
+        .get_available_scripts(&permission)
+        .await
+        .or_internal_server_error("ooops, try again")
 }

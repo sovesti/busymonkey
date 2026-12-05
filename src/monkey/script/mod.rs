@@ -4,6 +4,8 @@ mod command;
 #[cfg(feature = "desktop")]
 mod run;
 #[cfg(feature = "desktop")]
+mod secret;
+#[cfg(feature = "desktop")]
 mod smooth_wander;
 #[cfg(feature = "desktop")]
 mod state;

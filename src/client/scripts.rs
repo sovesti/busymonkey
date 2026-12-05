@@ -13,7 +13,6 @@ use crate::scripts::api::available_scripts;
 
 #[component]
 pub fn ScriptsView() -> Element {
-    let available = use_resource(available_scripts);
     let mut access_denied = use_signal(|| false);
     let start = use_start_script(access_denied);
 
@@ -21,20 +20,7 @@ pub fn ScriptsView() -> Element {
     use_shortcut_on_desktop(start);
 
     rsx! {
-        match &*available.read() {
-            None => rsx! {
-                p { "Loading scripts..." }
-            },
-            Some(Err(err)) => rsx! {
-                p { class: "text-error", "{err}" }
-            },
-            Some(Ok(scripts)) if scripts.is_empty() => rsx! {
-                p { "No scripts available for your account." }
-            },
-            Some(Ok(scripts)) => rsx! {
-                ScriptSettingsView { available: scripts.clone() }
-            },
-        }
+        ScriptSettingsView {}
         if access_denied() {
             dialog { open: true, class: "fixed inset-0 m-auto p-4",
                 p { "This script is not available for your account." }
