@@ -10,6 +10,7 @@ use crate::client::settings::registry::{
 };
 use crate::client::settings::scripts::ScriptSettingsView;
 use crate::monkey::Instant;
+use crate::monkey::model::parameters::ScriptFactory;
 use crate::monkey::script::start_script;
 use crate::scripts::api::available_scripts;
 
@@ -25,22 +26,27 @@ pub fn StartScriptProvider(children: Element) -> Element {
     }
 }
 
+type AvailableScripts = Resource<Result<Vec<String>, HttpError>>;
+
 #[derive(Clone, Copy)]
 pub struct ScriptStartHandle {
     restart: Action<(), ()>,
     started: Signal<Option<Instant>>,
     elapsed: Signal<Duration>,
     denied: Signal<bool>,
+    available: AvailableScripts,
 }
 
 impl ScriptStartHandle {
     pub fn new() -> Self {
         let denied = Signal::new(false);
+        let available = use_resource(available_scripts);
         Self {
-            restart: use_start_script(denied),
+            restart: use_start_script(denied, available),
             started: Signal::new(None),
             elapsed: Signal::new(Duration::ZERO),
             denied,
+            available,
         }
     }
 
@@ -72,6 +78,18 @@ impl ScriptStartHandle {
     pub fn running(&self) -> bool {
         self.restart.pending()
     }
+
+    pub fn available_scripts(&self) -> AvailableScripts {
+        self.available
+    }
+}
+
+#[allow(unused)]
+async fn all_available_scripts() -> Result<Vec<String>, HttpError> {
+    Ok(inventory::iter::<ScriptFactory>
+        .into_iter()
+        .map(|f| f.key())
+        .collect())
 }
 
 #[component]
@@ -91,7 +109,10 @@ pub fn ScriptsView() -> Element {
     }
 }
 
-fn use_start_script(mut access_denied: Signal<bool>) -> Action<(), ()> {
+fn use_start_script(
+    mut access_denied: Signal<bool>,
+    available: AvailableScripts,
+) -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
     let profile = use_settings::<PersistentProfile>().inner();
     use_action(move || async move {
@@ -99,7 +120,9 @@ fn use_start_script(mut access_denied: Signal<bool>) -> Action<(), ()> {
         let chosen = registry.chosen().cloned();
         let factory = registry.chosen_factory();
         let settings = registry.current_settings();
-        if !available_scripts().await?.contains(&chosen) {
+        if let Some(available) = available()
+            && !available?.contains(&chosen)
+        {
             access_denied.set(true);
             return Ok(());
         }
