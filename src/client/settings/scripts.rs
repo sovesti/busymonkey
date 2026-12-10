@@ -7,6 +7,7 @@ use super::persistence::{use_save_settings, use_settings};
 use super::registry::ScriptSettingsRegistry;
 use super::{duration, float};
 use crate::client::components::{Button, ButtonVariant, Select, SelectOption, Skeleton};
+use crate::client::scripts::ScriptStartHandle;
 use crate::client::settings::registry::{
     ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
@@ -15,7 +16,6 @@ use crate::client::settings::shortcut::registry::{
 };
 use crate::client::templates::preview::RecordedScriptPreview;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
-use crate::scripts::api::available_scripts;
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
@@ -61,7 +61,9 @@ fn ScriptSelectionControl(
     chosen: Memo<Option<String>>,
 ) -> Element {
     let mut save = use_save_settings::<ScriptSettingsRegistry>();
-    let available = use_resource(available_scripts).suspend()?()?;
+    let available = use_context::<ScriptStartHandle>()
+        .available_scripts()
+        .suspend()?()?;
     rsx! {
         Select {
             value: Some(chosen.into()),
