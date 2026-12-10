@@ -43,6 +43,7 @@ tower-http = { version = "0.7.1", optional = true }
 wasmtimer = "0.4.3"
 rdev = { version = "0.5.3", features = ["serialize"], optional = true }
 chrono = { version = "0.4.45", features = ["clock"] }
+plotters = "0.3.7"
 
 [dev-dependencies]
 axum-test = "21.1.0"

@@ -27,6 +27,16 @@ impl<T: Agent> TakeSnap for T {
     }
 }
 
+impl Default for Snapshot {
+    fn default() -> Self {
+        Self {
+            now: Instant::now(),
+            cursor: Default::default(),
+        }
+    }
+}
+
+#[derive(Default)]
 pub struct Init {
     pub snap: Snapshot,
     pub cfg: UserCfg,

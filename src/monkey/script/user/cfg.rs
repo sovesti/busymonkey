@@ -34,3 +34,9 @@ impl UserCfg {
         self.max_speed / TIME_TO_MAX_SPEED.as_secs_f32()
     }
 }
+
+impl Default for UserCfg {
+    fn default() -> Self {
+        Self::from_profile(MonkeyProfile::default())
+    }
+}
