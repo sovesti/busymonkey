@@ -39,6 +39,12 @@ chrome.action.onClicked.addListener((tab) => {
 let socket = null;
 let retry = null;
 
+chrome.runtime.onMessage.addListener((message, _sender, reply) => {
+  const connected = socket?.readyState === WebSocket.OPEN;
+  if (connected) socket.send(JSON.stringify(message));
+  reply(connected);
+});
+
 function connect() {
   if (socket) return;
   clearTimeout(retry);
@@ -46,7 +52,9 @@ function connect() {
   const connection = new WebSocket("ws://127.0.0.1:17845/ws");
   socket = connection;
 
-  connection.onmessage = event => console.log(event.data)
+  connection.onmessage = ({ data }) => {
+    if (data !== "") console.log(JSON.parse(data));
+  };
   connection.onerror = () => connection.close();
   connection.onclose = () => {
     socket = null;
