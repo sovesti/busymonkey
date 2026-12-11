@@ -20,21 +20,12 @@ pub fn run_until<I: TimedIterator>(state: &mut UserState, mut iter: I) -> (bool,
 
 pub fn draw_path<I: TimedIterator<Item = PreToken>>(
     state: &mut UserState,
-    path: Option<&str>,
+    _path: Option<&str>,
     target: Vector,
     error: Vector,
     mut iter: I,
 ) -> bool {
-    let (result, points) = run_until(state, iter);
-    if let Some(path) = path {
-        draw(
-            path,
-            target,
-            error,
-            points.iter().filter_map(token_position),
-        )
-        .unwrap()
-    }
+    let (result, _points) = run_until(state, iter);
     result
 }
 
