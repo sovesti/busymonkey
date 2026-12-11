@@ -1,5 +1,6 @@
 use std::fmt::Debug;
 
+use super::dioxus_stores;
 use dioxus::stores::Store;
 use tokio::sync::broadcast::Sender;
 use tracing_subscriber::Registry;
@@ -7,7 +8,6 @@ use tracing_subscriber::filter::LevelFilter;
 use tracing_subscriber::fmt::{Layer, layer};
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
-use super::dioxus_stores;
 
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "desktop", derive(Store))]
@@ -44,7 +44,9 @@ pub fn logging() -> Logged {
     let logs = Logged::new(sender.clone());
     let logs_clone = logs.clone();
     let registry = Registry::default();
-    let buffer_layer = layer().with_ansi(false).with_writer(move || logs_clone.clone());
+    let buffer_layer = layer()
+        .with_ansi(false)
+        .with_writer(move || logs_clone.clone());
     registry
         .with(Layer::default())
         .with(LevelFilter::INFO)
