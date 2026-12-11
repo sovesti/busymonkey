@@ -86,7 +86,7 @@ impl Iterator for SmoothWanderScript {
             },
             SmoothWanderPhase::Click => {
                 println!("click");
-                Command::Single(MicroCommand::MouseButton(enigo::Button::Right, enigo::Direction::Click))
+                Command::Single(MicroCommand::Key(enigo::Key::CapsLock, enigo::Direction::Click))
             },
             SmoothWanderPhase::Idle => {
                 println!("idle");
