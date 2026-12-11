@@ -39,15 +39,16 @@ impl std::io::Write for Logged {
     }
 }
 
-pub fn logging() -> tokio::sync::broadcast::Sender<String> {
+pub fn logging() -> Logged {
     let (sender, _receiver) = tokio::sync::broadcast::channel(128);
     let logs = Logged::new(sender.clone());
+    let logs_clone = logs.clone();
     let registry = Registry::default();
-    let buffer_layer = layer().with_ansi(false).with_writer(move || logs.clone());
+    let buffer_layer = layer().with_ansi(false).with_writer(move || logs_clone.clone());
     registry
         .with(Layer::default())
         .with(LevelFilter::INFO)
         .with(buffer_layer)
         .init();
-    sender
+    logs
 }

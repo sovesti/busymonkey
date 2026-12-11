@@ -2,6 +2,7 @@
 pub(crate) mod browser;
 pub(crate) mod settings;
 mod tray;
+mod log;
 
 use dioxus::prelude::*;
 
