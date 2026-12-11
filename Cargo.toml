@@ -45,7 +45,6 @@ rdev = { version = "0.5.3", features = ["serialize"], optional = true }
 chrono = { version = "0.4.45", features = ["clock"] }
 
 [dev-dependencies]
-plotters = "0.3.7"
 axum-test = "21.1.0"
 
 [features]
