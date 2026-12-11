@@ -4,7 +4,7 @@ use crate::monkey::profile::{MonkeyProfile, UserProfile};
 
 const TIME_TO_MAX_SPEED: Duration = Duration::from_millis(500);
 const REACTION_TIME_DEFAULT: Duration = Duration::from_millis(250);
-const POLL_RATE_DEFAILT: Duration = Duration::from_millis(2);
+const POLL_RATE_DEFAILT: Duration = Duration::from_millis(10);
 const MAX_SPEED_DEFAULT: f32 = 1000f32;
 
 /// User metrics needed for personalized activity simulation

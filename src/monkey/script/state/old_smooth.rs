@@ -91,7 +91,7 @@ impl TimedIterator for SmoothMoveIter {
         let mxdv = state.cfg().max_acceleration() * dt;
         let (seen_pos, seen_vel) = self.pos_buf.back().unwrap_or((self.cur, self.vel));
         let off = self.target - seen_pos;
-        let mut dv = off.unit() * seen_vel.dot(off.unit()) - seen_vel;
+        let mut dv = off.unit() * seen_vel.dot(off.unit()).abs() - seen_vel;
         dv *= 0.25f32;
         dv = dv.clamp_len(mxdv);
         dv += off.clamp_len((mxdv * mxdv - dv.sqlen()).clamp(0f32, mxdv * mxdv).sqrt());
@@ -135,12 +135,6 @@ mod test {
     fn smooth_moves_arrives(target: Vector, error: Vector) {
         let mut state = UserState::from_init(&Init::default());
         let iter = SmoothMoveIter::new(&state, target, error);
-        assert!(draw_path(
-            &mut state,
-            Some("smooth_2ms_ms.png"),
-            target,
-            error,
-            iter
-        ));
+        assert!(draw_path(&mut state, None, target, error, iter));
     }
 }
