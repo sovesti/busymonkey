@@ -78,7 +78,7 @@ impl<S: RecordingStorage> Profile<S> {
 
 fn average(iter: impl Iterator<Item = f32>) -> Option<f32> {
     let v = iter.collect::<Vec<_>>();
-    (!v.is_empty()).then(|| ())?;
+    (!v.is_empty()).then_some(())?;
     Some(v.iter().sum::<f32>() / v.len() as f32)
 }
 
