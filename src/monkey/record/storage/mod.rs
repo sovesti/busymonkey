@@ -3,6 +3,8 @@ use dioxus::prelude::*;
 use crate::monkey::model::TimedToken;
 
 pub(crate) mod linear;
+#[cfg(feature = "desktop")]
+pub(crate) mod path_dump;
 pub(crate) mod profiling;
 pub(crate) mod stoppable;
 pub(crate) mod truncate;

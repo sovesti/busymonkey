@@ -33,6 +33,8 @@ pub fn TemplatesView() -> Element {
         use_save_settings::<PersistentProfile>(),
     );
     use_recording(storage);
+    #[cfg(feature = "desktop")]
+    use_path_dump();
     rsx! {
         div { class: "flex flex-col min-h-0 items-center m-1",
             div { class: "flex flex-row justify-end m-1 gap-4",
@@ -128,5 +130,16 @@ pub fn TokenIcon(token: ReadSignal<Token>) -> Element {
             Mouse { size: 20 }
         },
         _ => rsx! {},
+    }
+}
+
+/// Dumps raw mouse movement to CSV when `BUSYMONKEY_PATH_DUMP` is set,
+/// see `tools/movement_plots`
+#[cfg(feature = "desktop")]
+fn use_path_dump() {
+    use crate::monkey::record::storage::path_dump::PathDump;
+
+    if let Some(dump) = use_hook(PathDump::from_env) {
+        use_recording(dump);
     }
 }

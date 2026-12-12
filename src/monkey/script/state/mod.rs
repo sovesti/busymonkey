@@ -1,3 +1,4 @@
+mod bezier_move;
 mod chain;
 mod idle;
 mod micro_cmd;
@@ -6,6 +7,8 @@ mod old_smooth;
 mod once;
 mod poll_rate_yield;
 mod smooth_move;
+#[cfg(test)]
+mod plot;
 #[cfg(test)]
 mod test;
 
