@@ -1,56 +1,67 @@
 use std::fmt::Debug;
 
+use crate::monkey::log::LogMessage;
+
 use super::dioxus_stores;
-use dioxus::stores::Store;
-use tokio::sync::broadcast::Sender;
-use tracing_subscriber::Registry;
+use dioxus::logger::tracing::field::Field;
+use dioxus::logger::tracing::{Event, Subscriber};
+use tokio::sync::broadcast::{Receiver, Sender};
+use tracing_subscriber::field::Visit;
 use tracing_subscriber::filter::LevelFilter;
-use tracing_subscriber::fmt::{Layer, layer};
-use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::layer::{Context, SubscriberExt};
 use tracing_subscriber::util::SubscriberInitExt;
+use tracing_subscriber::{Layer, Registry, fmt};
 
 #[derive(Debug, Clone)]
-#[cfg_attr(feature = "desktop", derive(Store))]
 pub struct Logged {
-    pub sender: Sender<String>,
+    sender: Sender<LogMessage>,
 }
 
 impl Logged {
-    pub fn new(sender: Sender<String>) -> Self {
+    pub fn new(sender: Sender<LogMessage>) -> Self {
         Self { sender }
     }
 
-    fn filter(buf: &[u8]) -> String {
-        strip_ansi_escapes::strip_str(str::from_utf8(buf).unwrap_or_default())
+    pub fn subscribe(&self) -> Receiver<LogMessage> {
+        self.sender.subscribe()
     }
 }
 
-impl std::io::Write for Logged {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        match self.sender.send(Self::filter(buf)) {
-            Ok(_) => (),
-            Err(e) => println!("error: {e}"),
+struct SendLog<'a> {
+    sender: &'a Sender<LogMessage>,
+}
+
+impl<'a> SendLog<'a> {
+    fn new(sender: &'a Sender<LogMessage>) -> Self {
+        Self { sender }
+    }
+}
+
+impl<'a> Visit for SendLog<'a> {
+    fn record_str(&mut self, field: &Field, value: &str) {
+        if field.name() == "msg"
+            && let Ok(parsed) = serde_json::from_str(value)
+        {
+            let _ = self.sender.send(parsed);
         }
-        Ok(buf.len())
     }
 
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
+    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {}
+}
+
+impl<S: Subscriber> Layer<S> for Logged {
+    fn on_event(&self, event: &Event<'_>, _ctx: Context<'_, S>) {
+        event.record(&mut SendLog::new(&self.sender));
     }
 }
 
 pub fn logging() -> Logged {
     let (sender, _receiver) = tokio::sync::broadcast::channel(128);
     let logs = Logged::new(sender.clone());
-    let logs_clone = logs.clone();
-    let registry = Registry::default();
-    let buffer_layer = layer()
-        .with_ansi(false)
-        .with_writer(move || logs_clone.clone());
-    registry
-        .with(Layer::default())
+    Registry::default()
+        .with(fmt::Layer::default())
         .with(LevelFilter::INFO)
-        .with(buffer_layer)
+        .with(logs.clone())
         .init();
     logs
 }

@@ -655,7 +655,6 @@ dependencies = [
  "image",
  "inventory",
  "keyboard-types",
- "log",
  "password-auth",
  "rand 0.10.3",
  "rdev",

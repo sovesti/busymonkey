@@ -9,12 +9,13 @@ use crate::monkey::script::{
     command::DynScript,
     user::{Init, TakeSnap, UserCommandDispatcher, fallback},
 };
+use crate::monkey::log::{info, log_token};
 
 pub async fn start_script(
     script: anyhow::Result<DynScript>,
     profile: MonkeyProfile,
 ) -> anyhow::Result<()> {
-    log::info!("profile: {profile:?}");
+    info!("profile: {profile:?}");
     let mut engine = engine::default_engine()?;
     let init = Init {
         cfg: UserCfg::from_profile(profile),
@@ -26,6 +27,7 @@ pub async fn start_script(
             break;
         }
         if let Some(token) = proto.poll_action() {
+            log_token(token.clone());
             engine.execute(&token)?;
         }
         if let Some(time) = proto.poll_timeout() {
