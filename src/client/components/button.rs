@@ -12,16 +12,22 @@ pub enum ButtonVariant {
     Primary,
     Solid,
     Ghost,
+    Transparent,
 }
 
 impl ButtonVariant {
     pub fn class(&self) -> &'static str {
         match self {
-            ButtonVariant::Primary => "bg-surface0 text-text enabled:hover:bg-surface1",
-            ButtonVariant::Solid => {
-                "bg-peach2 text-base enabled:hover:bg-peach1 enabled:hover:text-mantle disabled:bg-crust disabled:text-overlay0"
+            ButtonVariant::Primary => {
+                "bg-surface0 text-text enabled:hover:bg-surface1 enabled:hover:shadow-md"
             }
-            ButtonVariant::Ghost => "bg-mantle text-text enabled:hover:bg-crust disabled:bg-crust",
+            ButtonVariant::Solid => {
+                "bg-peach2 text-base enabled:hover:bg-peach1 enabled:hover:text-mantle disabled:bg-crust disabled:text-overlay0 enabled:hover:shadow-md"
+            }
+            ButtonVariant::Ghost => {
+                "bg-mantle text-text enabled:hover:bg-crust disabled:bg-crust enabled:hover:shadow-md"
+            }
+            ButtonVariant::Transparent => "bg-mantle text-text",
         }
     }
 }
@@ -76,7 +82,7 @@ pub fn Button(
 ) -> Element {
     let base = attributes!(button {
         class: Styles::dx_button,
-        class: "items-center enabled:hover:shadow-md",
+        class: "items-center",
         class: alignment.class(),
         class: variant.class(),
         "data-size": size.class(),

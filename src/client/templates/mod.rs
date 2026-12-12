@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::{Keyboard, Mouse, MousePointer2, MousePointerClick};
 
 use crate::client::components::{Button, ButtonVariant};
-use crate::client::settings::persistence::{use_save_settings, use_settings};
+use crate::client::settings::persistence::{use_save_settings, use_save_settings_silent, use_settings};
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
 use crate::client::templates::persistence::{
     PersistentRecordedScript, PersistentRecordedScriptStoreExt,
@@ -30,7 +30,7 @@ pub fn TemplatesView() -> Element {
     let mut profile = use_settings::<PersistentProfile>();
     let mut saves = (
         use_save_settings::<PersistentRecordedScript>(),
-        use_save_settings::<PersistentProfile>(),
+        use_save_settings_silent::<PersistentProfile>(),
     );
     use_recording(storage);
     rsx! {
@@ -76,7 +76,7 @@ fn use_save_recorded(
 #[component]
 fn TokensTable(store: Store<Vec<TimedToken>>) -> Element {
     rsx! {
-        div { class: "grow p-2 min-h-0 w-3/4 overflow-auto",
+        div { class: "grow p-2 m-4 min-h-0 w-3/4 overflow-auto",
             table { class: "min-h-0 w-full table-fixed",
                 thead { class: "w-full",
                     tr { class: "w-full",
@@ -100,11 +100,11 @@ fn TokensTable(store: Store<Vec<TimedToken>>) -> Element {
 #[component]
 fn TokenRow(token: ReadSignal<TimedToken>) -> Element {
     rsx! {
-        td { class: "m-1 p-1 text-overlay0",
+        td { class: "p-1 text-overlay0",
             TokenIcon { token: token.map(TimedToken::token) }
         }
-        td { class: "m-1 p-1", "{token}" }
-        td { class: "m-1 p-1 text-left", {token.read().format_time()} }
+        td { class: "p-1", "{token}" }
+        td { class: "text-left p-1 mb-2 mt-2", {token.read().format_time()} }
     }
 }
 
@@ -116,16 +116,16 @@ fn use_storage(stopped: ReadSignal<bool>) -> Recording {
 pub fn TokenIcon(token: ReadSignal<Token>) -> Element {
     match token() {
         Token::Key(_, _) => rsx! {
-            Keyboard { size: 20 }
+            Keyboard { size: 24 }
         },
         Token::Button(_, _) => rsx! {
-            MousePointerClick { size: 20 }
+            MousePointerClick { size: 24 }
         },
         Token::MoveMouse(_, _, _) => rsx! {
-            MousePointer2 { size: 20 }
+            MousePointer2 { size: 24 }
         },
         Token::Scroll(_, _) => rsx! {
-            Mouse { size: 20 }
+            Mouse { size: 24 }
         },
         _ => rsx! {},
     }

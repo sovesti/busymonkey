@@ -22,6 +22,11 @@ pub fn use_save_settings<T: SettingsCategory>() -> Action<(), ()> {
     })
 }
 
+pub fn use_save_settings_silent<T: SettingsCategory>() -> Action<(), ()> {
+    let settings = use_settings::<T>();
+    use_action(move || settings().try_save())
+}
+
 fn two_secs() -> ToastOptions {
     ToastOptions::new().duration(Duration::from_secs(2))
 }
