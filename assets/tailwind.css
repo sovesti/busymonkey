@@ -1,10 +1,10 @@
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+/*! tailwindcss v4.1.5 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer theme, base, components, utilities;
 @layer theme {
   :root, :host {
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial,
-    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
     --color-green-500: oklch(72.3% 0.219 149.579);
@@ -18,8 +18,6 @@
     --text-xl--line-height: calc(1.75 / 1.25);
     --text-2xl: 1.5rem;
     --text-2xl--line-height: calc(2 / 1.5);
-    --text-3xl: 1.875rem;
-    --text-3xl--line-height: calc(2.25 / 1.875);
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
@@ -66,7 +64,7 @@
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
     tab-size: 4;
-    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
+    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
     font-feature-settings: var(--default-font-feature-settings, normal);
     font-variation-settings: var(--default-font-variation-settings, normal);
     -webkit-tap-highlight-color: transparent;
@@ -118,7 +116,7 @@
     border-color: inherit;
     border-collapse: collapse;
   }
-  :-moz-focusring:where(:not(iframe)) {
+  :-moz-focusring {
     outline: auto;
   }
   progress {
@@ -187,9 +185,6 @@
   ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
     padding-block: 0;
   }
-  ::-webkit-calendar-picker-indicator {
-    line-height: 1;
-  }
   :-moz-ui-invalid {
     box-shadow: none;
   }
@@ -214,7 +209,7 @@
     position: static;
   }
   .inset-0 {
-    inset: 0px;
+    inset: calc(var(--spacing) * 0);
   }
   .container {
     width: 100%;
@@ -235,7 +230,7 @@
     }
   }
   .m-1 {
-    margin: var(--spacing);
+    margin: calc(var(--spacing) * 1);
   }
   .m-4 {
     margin: calc(var(--spacing) * 4);
@@ -283,37 +278,28 @@
     height: calc(var(--spacing) * 112);
   }
   .min-h-0 {
-    min-height: 0px;
+    min-height: calc(var(--spacing) * 0);
   }
   .min-h-screen {
     min-height: 100vh;
   }
-  .w-1 {
-    width: var(--spacing);
-  }
   .w-1\/2 {
-    width: calc(1 / 2 * 100%);
+    width: calc(1/2 * 100%);
   }
   .w-1\/8 {
-    width: calc(1 / 8 * 100%);
+    width: calc(1/8 * 100%);
   }
   .w-3 {
     width: calc(var(--spacing) * 3);
   }
   .w-3\/4 {
-    width: calc(3 / 4 * 100%);
-  }
-  .w-4 {
-    width: calc(var(--spacing) * 4);
+    width: calc(3/4 * 100%);
   }
   .w-4\/5 {
-    width: calc(4 / 5 * 100%);
-  }
-  .w-7 {
-    width: calc(var(--spacing) * 7);
+    width: calc(4/5 * 100%);
   }
   .w-7\/8 {
-    width: calc(7 / 8 * 100%);
+    width: calc(7/8 * 100%);
   }
   .w-12 {
     width: calc(var(--spacing) * 12);
@@ -351,9 +337,6 @@
   .flex-1 {
     flex: 1;
   }
-  .flex-grow {
-    flex-grow: 1;
-  }
   .grow {
     flex-grow: 1;
   }
@@ -365,14 +348,6 @@
   }
   .animate-pulse {
     animation: var(--animate-pulse);
-  }
-  .resize {
-    resize: both;
-  }
-  .scrollbar-thumb-overlay0 {
-    --tw-scrollbar-thumb: var(--dark, oklch(0.55 0.03 277.1))
-        var(--light, oklch(0.71 0.02 274.6));
-    scrollbar-color: var(--tw-scrollbar-thumb) var(--tw-scrollbar-track);
   }
   .flex-col {
     flex-direction: column;
@@ -399,7 +374,7 @@
     justify-content: flex-start;
   }
   .gap-1 {
-    gap: var(--spacing);
+    gap: calc(var(--spacing) * 1);
   }
   .gap-3 {
     gap: calc(var(--spacing) * 3);
@@ -463,9 +438,6 @@
     border-color: var(--dark, oklch(0.48 0.03 278.64))
         var(--light, oklch(0.76 0.02 273.15));
   }
-  .bg-\[\#939aaa\] {
-    background-color: #939aaa;
-  }
   .bg-base {
     background-color: var(--dark, oklch(0.24 0.03 283.91))
         var(--light, oklch(0.96 0.01 264.53));
@@ -497,7 +469,7 @@
         var(--light, oklch(0.86 0.01 268.48));
   }
   .p-1 {
-    padding: var(--spacing);
+    padding: calc(var(--spacing) * 1);
   }
   .p-2 {
     padding: calc(var(--spacing) * 2);
@@ -515,7 +487,7 @@
     padding-inline: calc(var(--spacing) * 4);
   }
   .py-1 {
-    padding-block: var(--spacing);
+    padding-block: calc(var(--spacing) * 1);
   }
   .py-2 {
     padding-block: calc(var(--spacing) * 2);
@@ -538,10 +510,6 @@
   .text-2xl {
     font-size: var(--text-2xl);
     line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
-  .text-3xl {
-    font-size: var(--text-3xl);
-    line-height: var(--tw-leading, var(--text-3xl--line-height));
   }
   .text-lg {
     font-size: var(--text-lg);
@@ -567,9 +535,6 @@
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
   }
-  .text-\[\#687386\] {
-    color: #687386;
-  }
   .text-base {
     color: var(--dark, oklch(0.24 0.03 283.91))
         var(--light, oklch(0.96 0.01 264.53));
@@ -591,80 +556,105 @@
   }
   .tabular-nums {
     --tw-numeric-spacing: tabular-nums;
-    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
-  }
-  .underline {
-    text-decoration-line: underline;
+    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
   }
   .shadow-md {
     --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .outline {
-    outline-style: var(--tw-outline-style);
-    outline-width: 1px;
-  }
   .select-none {
     -webkit-user-select: none;
     user-select: none;
   }
-  @media (hover: hover) {
-    .hover\:bg-surface0:hover {
-      background-color: var(--dark, oklch(0.32 0.03 281.98))
+  .hover\:bg-surface0 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--dark, oklch(0.32 0.03 281.98))
         var(--light, oklch(0.86 0.01 268.48));
-    }
-    .hover\:shadow-md:hover {
-      --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+      }
     }
   }
-  .focus\:outline-2:focus {
-    outline-style: var(--tw-outline-style);
-    outline-width: 2px;
+  .hover\:shadow-md {
+    &:hover {
+      @media (hover: hover) {
+        --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+        box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+      }
+    }
   }
-  .focus\:outline-blue-500:focus {
-    outline-color: var(--color-blue-500);
+  .focus\:outline-2 {
+    &:focus {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
   }
-  @media (hover: hover) {
-    .enabled\:hover\:bg-crust:enabled:hover {
+  .focus\:outline-blue-500 {
+    &:focus {
+      outline-color: var(--color-blue-500);
+    }
+  }
+  .enabled\:hover\:bg-crust {
+    &:enabled {
+      &:hover {
+        @media (hover: hover) {
+          background-color: var(--dark, oklch(0.18 0.02 284.2))
+        var(--light, oklch(0.91 0.01 264.51));
+        }
+      }
+    }
+  }
+  .enabled\:hover\:bg-peach1 {
+    &:enabled {
+      &:hover {
+        @media (hover: hover) {
+          background-color: var(--dark, oklch(0.87 0.1 52.63))
+        var(--light, oklch(0.59 0.2 42.43));
+        }
+      }
+    }
+  }
+  .enabled\:hover\:bg-surface1 {
+    &:enabled {
+      &:hover {
+        @media (hover: hover) {
+          background-color: var(--dark, oklch(0.4 0.03 280.15))
+        var(--light, oklch(0.81 0.02 271.2));
+        }
+      }
+    }
+  }
+  .enabled\:hover\:text-mantle {
+    &:enabled {
+      &:hover {
+        @media (hover: hover) {
+          color: var(--dark, oklch(0.22 0.03 284.06))
+        var(--light, oklch(0.93 0.01 264.52));
+        }
+      }
+    }
+  }
+  .enabled\:hover\:shadow-md {
+    &:enabled {
+      &:hover {
+        @media (hover: hover) {
+          --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+          box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+        }
+      }
+    }
+  }
+  .disabled\:bg-crust {
+    &:disabled {
       background-color: var(--dark, oklch(0.18 0.02 284.2))
         var(--light, oklch(0.91 0.01 264.51));
     }
-    .enabled\:hover\:bg-peach1:enabled:hover {
-      background-color: var(--dark, oklch(0.87 0.1 52.63))
-        var(--light, oklch(0.59 0.2 42.43));
-    }
-    .enabled\:hover\:bg-surface1:enabled:hover {
-      background-color: var(--dark, oklch(0.4 0.03 280.15))
-        var(--light, oklch(0.81 0.02 271.2));
-    }
-    .enabled\:hover\:text-mantle:enabled:hover {
-      color: var(--dark, oklch(0.22 0.03 284.06))
-        var(--light, oklch(0.93 0.01 264.52));
-    }
-    .enabled\:hover\:shadow-md:enabled:hover {
-      --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    }
   }
-  .disabled\:bg-crust:disabled {
-    background-color: var(--dark, oklch(0.18 0.02 284.2))
-        var(--light, oklch(0.91 0.01 264.51));
-  }
-  .disabled\:text-overlay0:disabled {
-    color: var(--dark, oklch(0.55 0.03 277.1))
+  .disabled\:text-overlay0 {
+    &:disabled {
+      color: var(--dark, oklch(0.55 0.03 277.1))
         var(--light, oklch(0.71 0.02 274.6));
+    }
   }
-}
-@property --tw-scrollbar-thumb {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #0000;
-}
-@property --tw-scrollbar-track {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #0000;
 }
 @property --tw-border-style {
   syntax: "*";
@@ -775,10 +765,8 @@
   }
 }
 @layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
-      --tw-scrollbar-thumb: #0000;
-      --tw-scrollbar-track: #0000;
       --tw-border-style: solid;
       --tw-leading: initial;
       --tw-font-weight: initial;

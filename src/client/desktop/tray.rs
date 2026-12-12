@@ -20,6 +20,8 @@ use dioxus::desktop::tao::platform::windows::WindowBuilderExtWindows;
 
 use dioxus::prelude::*;
 
+use crate::client::desktop::log::logging;
+
 pub fn launch(app: fn() -> Element) {
     LaunchBuilder::new()
         .with_cfg(desktop! {
@@ -28,6 +30,7 @@ pub fn launch(app: fn() -> Element) {
                 .with_event_loop(build_event_loop())
                 .with_close_behaviour(WindowCloseBehaviour::WindowHides)
         })
+        .with_context(logging())
         .launch(app)
 }
 

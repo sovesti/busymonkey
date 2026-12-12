@@ -9,9 +9,10 @@ use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
-use crate::monkey::Instant;
 use crate::monkey::model::parameters::ScriptFactory;
+use crate::monkey::model::{self, Direction, Token};
 use crate::monkey::script::start_script;
+use crate::monkey::{self, Instant};
 use crate::scripts::api::available_scripts;
 
 #[component]
@@ -19,8 +20,10 @@ pub fn StartScriptProvider(children: Element) -> Element {
     let script = ScriptStartHandle::new();
     use_context_provider(move || script);
     use_effect(move || script.update_elapsed());
-    #[cfg(feature = "desktop")]
-    use_shortcut_on_desktop(script.restart);
+    desktop! {
+        use_shortcut_on_desktop(script.restart);
+        use_logs(script.stats);
+    }
     rsx! {
         {children}
     }
@@ -31,8 +34,7 @@ type AvailableScripts = Resource<Result<Vec<String>, HttpError>>;
 #[derive(Clone, Copy)]
 pub struct ScriptStartHandle {
     restart: Action<(), ()>,
-    started: Signal<Option<Instant>>,
-    elapsed: Signal<Duration>,
+    stats: ScriptStats,
     denied: Signal<bool>,
     available: AvailableScripts,
 }
@@ -43,15 +45,41 @@ impl ScriptStartHandle {
         let available = use_resource(all_available_scripts);
         Self {
             restart: use_start_script(denied, available),
-            started: Signal::new(None),
-            elapsed: Signal::new(Duration::ZERO),
+            stats: ScriptStats::default(),
             denied,
             available,
         }
     }
 
     fn update_elapsed(mut self) {
-        let running = self.restart.pending();
+        self.stats.update(self.restart.pending());
+    }
+
+    pub fn started(&self) -> Signal<Option<Instant>> {
+        self.stats.started
+    }
+
+    pub fn elapsed(&self) -> Signal<Duration> {
+        self.stats.elapsed
+    }
+
+    pub fn running(&self) -> bool {
+        self.restart.pending()
+    }
+
+    pub fn available_scripts(&self) -> AvailableScripts {
+        self.available
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct ScriptStats {
+    started: Signal<Option<Instant>>,
+    elapsed: Signal<Duration>,
+}
+
+impl ScriptStats {
+    fn update(&mut self, running: bool) {
         let start = *self.started.peek();
 
         match (running, start) {
@@ -67,20 +95,8 @@ impl ScriptStartHandle {
         }
     }
 
-    pub fn started(&self) -> Signal<Option<Instant>> {
-        self.started
-    }
-
-    pub fn elapsed(&self) -> Signal<Duration> {
-        self.elapsed
-    }
-
-    pub fn running(&self) -> bool {
-        self.restart.pending()
-    }
-
-    pub fn available_scripts(&self) -> AvailableScripts {
-        self.available
+    fn token(&mut self, token: Token) {
+        warn!("{token:?}");
     }
 }
 
@@ -159,4 +175,21 @@ pub(crate) fn use_shortcut_on_desktop(mut script: Action<(), ()>) {
         },
     )
     .unwrap();
+}
+
+#[cfg(feature = "desktop")]
+fn use_logs(mut stats: ScriptStats) {
+    use super::desktop::log::Logged;
+    use crate::monkey::log::LogMessage;
+
+    let logs: Logged = use_context();
+    use_future(move || {
+        let mut cloned = logs.subscribe();
+        async move {
+            while let Ok(msg) = cloned.recv().await {
+                let LogMessage::Token(token) = msg;
+                stats.token(token);
+            }
+        }
+    });
 }
