@@ -15,7 +15,7 @@ pub async fn start_script(
     script: anyhow::Result<DynScript>,
     profile: MonkeyProfile,
 ) -> anyhow::Result<()> {
-    println!("profile: {profile:?}");
+    log::info!("profile: {profile:?}");
     let mut engine = engine::default_engine()?;
     let init = Init {
         cfg: UserCfg::from_profile(profile),

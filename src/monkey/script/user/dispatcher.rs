@@ -47,6 +47,7 @@ impl<T: CommandIntoProto, U: Script> UserCommandDispatcher<T, U> {
 
 impl<T: CommandIntoProto, U: Script> TokenProto for UserCommandDispatcher<T, U> {
     fn poll_action(&mut self) -> Option<Token> {
+        log::debug!("next token");
         self.poll_proto();
         let token = self.active.as_mut()?.poll_action(&mut self.state);
         self.state.handle_pre_token(token);
