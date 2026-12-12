@@ -180,3 +180,8 @@
 .dx-toast-close:hover {
     color: var(--color-crust);
 }
+
+
+.dx-toast-container:not(:has([role="alertdialog"])) {
+    display: none !important;
+}
