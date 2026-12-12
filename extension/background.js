@@ -39,6 +39,22 @@ chrome.action.onClicked.addListener((tab) => {
 let socket = null;
 let retry = null;
 
+chrome.runtime.onMessage.addListener((message, _sender, reply) => {
+  const connected = socket?.readyState === WebSocket.OPEN;
+  if (connected) socket.send(JSON.stringify(message));
+  reply(connected);
+});
+
+async function getCoordinates(selector) {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const zoom = await chrome.tabs.getZoom(tab.id);
+    return await chrome.tabs.sendMessage(tab.id, { selector, zoom });
+  } catch {
+    return { error: "tab_unavailable" };
+  }
+}
+
 function connect() {
   if (socket) return;
   clearTimeout(retry);
@@ -46,7 +62,15 @@ function connect() {
   const connection = new WebSocket("ws://127.0.0.1:17845/ws");
   socket = connection;
 
-  connection.onmessage = event => console.log(event.data)
+  connection.onmessage = async ({ data }) => {
+    if (!data) return;
+    const { selector, id } = JSON.parse(data) ?? {};
+    if (typeof selector !== "string") return;
+    const result = await getCoordinates(selector);
+    if (connection.readyState === WebSocket.OPEN) {
+      connection.send(JSON.stringify({ action: "coordinates", id, selector, ...result }));
+    }
+  };
   connection.onerror = () => connection.close();
   connection.onclose = () => {
     socket = null;
