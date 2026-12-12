@@ -12,7 +12,7 @@ impl Once {
     pub fn new(state: &UserState, token: PreToken) -> Self {
         Self {
             token: Some(token),
-            finish: state.now() + state.cfg().poll_rate,
+            finish: state.now() + state.cfg().poll.rate,
         }
     }
 }

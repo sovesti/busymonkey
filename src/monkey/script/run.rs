@@ -1,8 +1,12 @@
+use std::time::Duration;
+
 use enigo::agent::Agent;
+use rand::rngs::SmallRng;
 use tokio::time::Instant;
 
 use crate::monkey::engine;
 use crate::monkey::profile::MonkeyProfile;
+use crate::monkey::script::jitter::RandomJitter;
 use crate::monkey::script::user::UserCfg;
 use crate::monkey::script::{
     TokenProto,
@@ -20,7 +24,14 @@ pub async fn start_script(
         cfg: UserCfg::from_profile(profile),
         snap: engine.take_snap()?,
     };
-    let mut proto = UserCommandDispatcher::new(&init, fallback(), script?);
+    let mut dispatcher = UserCommandDispatcher::new(&init, fallback(), script?);
+    let mut proto = RandomJitter::new(
+        dispatcher, 
+        rand::make_rng::<SmallRng>(),
+        init.cfg.poll.jitter,
+        init.cfg.mouse.jitter,
+        init.snap.now
+    );
     loop {
         if proto.is_finished() {
             break;

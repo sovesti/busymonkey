@@ -1,11 +1,9 @@
 use std::{collections::VecDeque, time::Duration};
 
-use rand::{Rng, RngExt};
+use rand::{Rng, RngExt, rngs::SmallRng};
 
 use crate::monkey::{
-    Instant,
-    model::{Coordinate, Token},
-    script::TokenProto,
+    Instant, model::{Coordinate, Token}, script::{TokenProto, user::FromInit},
 };
 
 pub struct RandomJitter<S, R> {

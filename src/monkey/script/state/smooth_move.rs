@@ -33,7 +33,7 @@ impl SmoothMoveIter {
             state.now(),
             state.cursor_actual().pos,
         );
-        let duration = Duration::from_secs_f32((target - start.1).len() / state.cfg().avg_speed);
+        let duration = Duration::from_secs_f32((target - start.1).len() / state.cfg().mouse.avg_speed);
         Self {
             target,
             start,

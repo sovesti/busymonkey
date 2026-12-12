@@ -5,6 +5,7 @@ use crate::monkey::script::user::{
     ScrollToken, click::{ClickBuf, ClickToken}, cursor::{CursorBuf, CursorState, CursorToken}, init::{FromInit, Init}, keyboard::{KeyboardBuf, KeyboardToken}, scroll::ScrollBuf,
 };
 use enigo::agent::Token;
+use rand::{Rng, rngs::SmallRng};
 use tokio::time::Instant;
 
 pub enum PreToken {
@@ -90,6 +91,10 @@ impl UserState {
 
     pub fn cursor_actual(&self) -> CursorState {
         self.cursor.actual()
+    }
+
+    pub fn rng(&self) -> SmallRng {
+        rand::make_rng()
     }
 }
 

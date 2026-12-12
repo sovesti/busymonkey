@@ -33,6 +33,12 @@ pub struct CursorState {
 }
 
 impl CursorState {
+    fn stop_equiv(self, other: CursorState) -> bool {
+        self.pos.into_coords() == other.pos.into_coords() 
+            && self.vel == Vector::zero()
+            && other.vel == Vector::zero()
+    }
+
     pub fn set_position(self, pos: Vector) -> Self {
         Self {
             pos,
@@ -100,7 +106,7 @@ impl CursorBuf {
                 let dt = delta.as_secs_f32();
                 acc = acc.clamp_len(cfg.max_acceleration());
                 let acc =
-                    ((self.cur.0.vel + acc * dt).clamp_len(cfg.max_speed) - self.cur.0.vel) / dt;
+                    ((self.cur.0.vel + acc * dt).clamp_len(cfg.mouse.max_speed) - self.cur.0.vel) / dt;
                 let next = self.cur.0.accelerated(acc, delta);
                 self.cur = (next, now);
                 self.buf.push(next, now);
@@ -117,6 +123,9 @@ impl CursorBuf {
             CursorToken::Stop => {
                 let delta = now - self.cur.1;
                 let next = self.cur.0.stopped(delta);
+                if self.cur.0.stop_equiv(next) {
+                    return None;
+                }
                 self.cur = (next, now);
                 self.buf.push(next, now);
                 let (x, y) = next.pos.into_coords();

@@ -21,7 +21,7 @@ impl<T: TimedIterator<Item = PreToken>> PollRateYield<T> {
     pub fn new(state: &UserState, iter: T) -> Self {
         Self {
             iter: iter,
-            rate: state.cfg().poll_rate,
+            rate: state.cfg().poll.rate,
             last: state.now(),
         }
     }
