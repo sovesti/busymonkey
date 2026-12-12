@@ -8,18 +8,23 @@ use super::registry::ScriptSettingsRegistry;
 use super::{duration, float};
 use crate::client::components::{Button, ButtonVariant, Select, SelectOption, Skeleton};
 use crate::client::scripts::ScriptStartHandle;
+use crate::client::settings::persistence::use_save_settings_silent;
 use crate::client::settings::registry::{
     ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::shortcut::registry::{
     ShortcutAction, ShortcutsRegistry, ShortcutsRegistryStoreImplExt,
 };
+use crate::client::templates::persistence::PersistentRecordedScript;
 use crate::client::templates::preview::RecordedScriptPreview;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
-    let mut save = use_save_settings::<ScriptSettingsRegistry>();
+    let mut save = (
+        use_save_settings::<ScriptSettingsRegistry>(),
+        use_save_settings_silent::<PersistentRecordedScript>(),
+    );
     let registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
         div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-4",
@@ -34,7 +39,7 @@ fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
     let chosen = use_memo(move || Some(registry.chosen()()));
     provide_context(use_labels());
     rsx! {
-        div { class: "flex flex-col w-96 min-h-0 bg-inherit gap-4",
+        div { class: "flex flex-col w-128 min-h-0 bg-inherit gap-4",
             ScriptHint {}
             SuspenseBoundary {
                 fallback: |_| rsx! {
@@ -121,14 +126,18 @@ fn FactorySelectOption(i: usize, name: String, label: String, available: bool) -
 }
 
 #[component]
-fn SettingsForm(save: Action<(), ()>, registry: Store<ScriptSettingsRegistry>) -> Element {
+fn SettingsForm(
+    save: (Action<(), ()>, Action<(), ()>),
+    registry: Store<ScriptSettingsRegistry>,
+) -> Element {
     rsx! {
         form {
             class: "flex flex-col w-64 bg-inherit items-start gap-4",
             onsubmit: move |evt: FormEvent| async move {
                 evt.prevent_default();
                 registry.store_settings(evt.data());
-                save.call();
+                save.0.call();
+                save.1.call();
             },
             ScriptTitle { registry }
             ScriptParameterControls { registry }

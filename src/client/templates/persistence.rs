@@ -17,3 +17,10 @@ impl SettingsCategory for PersistentRecordedScript {
         "recorded".to_owned()
     }
 }
+
+#[store(pub)]
+impl<Lens> Store<PersistentRecordedScript, Lens> {
+    fn remove(&mut self, i: usize) {
+        self.tokens().write().as_mut().remove(i);
+    }
+}

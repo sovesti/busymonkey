@@ -13,7 +13,7 @@ use dioxus::desktop::{
     use_wry_event_handler, window,
 };
 
-use dioxus::desktop::use_muda_event_handler;
+use dioxus::desktop::{LogicalSize, use_muda_event_handler};
 
 #[cfg(target_os = "windows")]
 use dioxus::desktop::tao::platform::windows::WindowBuilderExtWindows;
@@ -36,6 +36,7 @@ fn build_window() -> WindowBuilder {
     let builder = WindowBuilder::new()
         .with_title("Busy Monkey")
         .with_window_icon(icon.clone())
+        .with_inner_size(LogicalSize::new(1000, 750))
         .with_visible(true);
     #[cfg(target_os = "windows")]
     {
