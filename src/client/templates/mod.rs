@@ -6,7 +6,9 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::{Keyboard, Mouse, MousePointer2, MousePointerClick};
 
 use crate::client::components::{Button, ButtonVariant};
-use crate::client::settings::persistence::{use_save_settings, use_save_settings_silent, use_settings};
+use crate::client::settings::persistence::{
+    use_save_settings, use_save_settings_silent, use_settings,
+};
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
 use crate::client::templates::persistence::{
     PersistentRecordedScript, PersistentRecordedScriptStoreExt,
