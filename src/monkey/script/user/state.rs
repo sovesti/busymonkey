@@ -7,6 +7,7 @@ use crate::monkey::script::user::{
 use enigo::agent::Token;
 use tokio::time::Instant;
 
+#[derive(Debug)]
 pub enum PreToken {
     Skip,
     Cursor(CursorToken),

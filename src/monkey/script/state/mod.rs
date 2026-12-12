@@ -2,9 +2,12 @@ mod chain;
 mod idle;
 mod micro_cmd;
 mod micro_cmd_iter;
+mod old_smooth;
 mod once;
 mod poll_rate_yield;
 mod smooth_move;
+#[cfg(test)]
+mod test;
 
 pub use idle::idle;
 pub use micro_cmd::MicroCmd;

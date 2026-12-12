@@ -20,7 +20,7 @@ use crate::monkey::record::storage::stoppable::{Stoppable, StoppableStoreExt};
 use crate::monkey::record::storage::truncate::{TruncateMoves, TruncateMovesStoreExt};
 use crate::monkey::record::use_recording;
 
-type Recording = Store<Stoppable<TruncateMoves<Profile<Linear>>>>;
+type Recording = Store<Stoppable<Profile<TruncateMoves<Linear>>>>;
 
 #[component]
 pub fn TemplatesView() -> Element {
@@ -68,7 +68,7 @@ fn use_save_recorded(
             .collect::<Vec<_>>()
             .as_slice(),
     );
-    profile.record(&RecordedProfile(storage.delegate().delegate()()));
+    profile.record(&RecordedProfile(storage.delegate()()));
     saves.0.call();
     saves.1.call();
 }
@@ -109,7 +109,7 @@ fn TokenRow(token: ReadSignal<TimedToken>) -> Element {
 }
 
 fn use_storage(stopped: ReadSignal<bool>) -> Recording {
-    use_store(move || Stoppable::new(TruncateMoves::new(Profile::new(Linear::new())), stopped))
+    use_store(move || Stoppable::new(Profile::new(TruncateMoves::new(Linear::new())), stopped))
 }
 
 #[component]

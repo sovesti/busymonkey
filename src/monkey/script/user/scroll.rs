@@ -2,6 +2,7 @@ use enigo::{Axis, Key, agent::Token};
 
 use crate::monkey::script::user::init::{FromInit, Init};
 
+#[derive(Debug)]
 pub struct ScrollToken {
     pub val: i32,
     pub axis: Axis,

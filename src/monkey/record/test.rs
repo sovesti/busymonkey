@@ -69,21 +69,34 @@ pub async fn flushes_on_non_move() {
 
 #[tokio::test]
 pub async fn calculates_speed() {
-    let storage = record_to_fake(
-        Profile::new(Linear::new()),
-        FakeChannel(vec![
-            Token::MoveMouse(0, 200, Coordinate::Abs),
-            Token::MoveMouse(0, 400, Coordinate::Abs),
-            Token::MoveMouse(0, 600, Coordinate::Abs),
-        ]),
-    )
-    .await;
     assert!(
-        storage
-            .lock()
-            .average_speed()
-            .is_some_and(|avg| (avg - 200.0).abs() < 0.01)
+        record_accelerating()
+            .await
+            .is_some_and(|avg| (avg.0 - 10000.0).abs() < 1.0)
     );
+}
+
+#[tokio::test]
+pub async fn calculates_acceleration() {
+    assert!(
+        record_accelerating()
+            .await
+            .is_some_and(|avg| (avg.1 - 20000.0).abs() < 1.0)
+    );
+}
+
+async fn record_accelerating() -> Option<(f32, f32)> {
+    record_to_fake(
+        Profile::new(Linear::new()),
+        FakeChannel(
+            (0..=100)
+                .map(|i| Token::MoveMouse(0, i * i, Coordinate::Abs))
+                .collect(),
+        ),
+    )
+    .await
+    .lock()
+    .average_speed()
 }
 
 fn tokens(storage: &Linear) -> Vec<Token> {
@@ -118,7 +131,7 @@ impl InputChannel for FakeChannel {
 }
 
 fn timed((i, token): (usize, Token)) -> TimedToken {
-    TimedToken::new(Duration::from_secs(1) * (i as u32), token)
+    TimedToken::new(Duration::from_millis(10) * (i as u32), token)
 }
 
 #[derive(Clone)]
