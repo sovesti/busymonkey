@@ -1,3 +1,5 @@
+use std::iter::Sum;
+use std::ops::{Add, Sub};
 use std::time::Duration;
 
 use dioxus::prelude::*;
@@ -10,7 +12,7 @@ use crate::monkey::script::util::vector::Vector;
 #[derive(Clone, Store)]
 pub struct Profile<S> {
     delegate: S,
-    speeds: Vec<f32>,
+    speeds: Vec<TimedSpeed>,
     position: Option<TimedPosition>,
 }
 
@@ -38,17 +40,17 @@ impl<S: RecordingStorage> Profile<S> {
         }
     }
 
-    pub fn average_speed(&self) -> Option<f32> {
-        let speeds: Vec<f32> = self
+    pub fn average_speed(&self) -> Option<(f32, f32)> {
+        let accelerations: Vec<f32> = self
             .speeds
             .iter()
-            .copied()
-            .filter(|&speed| speed > 100.0)
+            .zip(self.speeds.iter().skip(1))
+            .filter_map(|(prev, next)| prev.acceleration(*next))
             .collect();
-        if speeds.is_empty() {
-            return None;
-        }
-        Some(speeds.iter().sum::<f32>() / (speeds.len() as f32))
+        Some((
+            average(self.speeds.iter().map(|s| s.speed))?,
+            average(accelerations.into_iter())?,
+        ))
     }
 
     #[cfg(test)]
@@ -64,15 +66,20 @@ impl<S: RecordingStorage> Profile<S> {
     }
 
     fn measure_speed(&mut self, next: TimedPosition) {
-        if let Some(prev) = self.position {
-            self.speeds.push(next.speed(prev));
-        }
-        self.store(next);
+        self.maybe_record(next);
+        let _ = self.position.insert(next);
     }
 
-    fn store(&mut self, position: TimedPosition) {
-        let _ = self.position.insert(position);
+    fn maybe_record(&mut self, next: TimedPosition) -> Option<()> {
+        self.speeds.push(self.position?.speed(next)?);
+        Some(())
     }
+}
+
+fn average(iter: impl Iterator<Item = f32>) -> Option<f32> {
+    let v = iter.collect::<Vec<_>>();
+    (!v.is_empty()).then_some(())?;
+    Some(v.iter().sum::<f32>() / v.len() as f32)
 }
 
 #[derive(Clone, Copy)]
@@ -93,7 +100,42 @@ impl TimedPosition {
         }
     }
 
-    fn speed(&self, other: TimedPosition) -> f32 {
-        (self.position - other.position).len() / (self.timestamp - other.timestamp).as_secs_f32()
+    fn speed(&self, other: Self) -> Option<TimedSpeed> {
+        Some(TimedSpeed::new(
+            self.timestamp,
+            derivative(
+                (self.position - other.position).len(),
+                self.timestamp,
+                other.timestamp,
+            )?,
+        ))
+    }
+}
+
+#[derive(Clone, Copy)]
+struct TimedSpeed {
+    timestamp: Duration,
+    speed: f32,
+}
+
+impl TimedSpeed {
+    fn new(timestamp: Duration, speed: f32) -> Self {
+        Self { timestamp, speed }
+    }
+
+    fn acceleration(&self, other: Self) -> Option<f32> {
+        derivative(
+            (other.speed - self.speed).abs(),
+            self.timestamp,
+            other.timestamp,
+        )
+    }
+}
+
+fn derivative(diff: f32, begin: Duration, end: Duration) -> Option<f32> {
+    if end < begin || end - begin > Duration::from_millis(100) {
+        None
+    } else {
+        Some(diff / (end - begin).as_secs_f32())
     }
 }

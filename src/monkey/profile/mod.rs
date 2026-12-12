@@ -37,17 +37,24 @@ impl CalculateUserProfile for UserProfile {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct UserProfile {
-    pub speed: f32, // px/s
+    pub speed: f32,        // px/s
+    pub acceleration: f32, // px/s^2
 }
 
 impl UserProfile {
-    pub fn new(speed: f32) -> Self {
-        Self { speed }
+    pub fn new(speed: f32, acceleration: f32) -> Self {
+        Self {
+            speed,
+            acceleration,
+        }
     }
 }
 
 impl Default for UserProfile {
     fn default() -> Self {
-        Self { speed: 500.0 }
+        Self {
+            speed: 500.0,
+            acceleration: 2000.0,
+        }
     }
 }

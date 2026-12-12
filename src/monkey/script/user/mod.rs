@@ -17,4 +17,4 @@ pub use dispatcher::UserCommandDispatcher;
 pub use init::{FromInit, Init, TakeSnap};
 pub use keyboard::KeyboardToken;
 pub use scroll::ScrollToken;
-pub use state::{PreToken, UserState, UserTokenProto};
+pub use state::{PreToken, TokenSource, UserState, UserTokenProto};

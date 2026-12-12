@@ -12,6 +12,7 @@ use crate::monkey::script::{
     util::vector::Vector,
 };
 
+#[derive(Debug)]
 #[non_exhaustive]
 pub enum CursorToken {
     Accelerate(Vector),
@@ -26,7 +27,7 @@ impl Default for CursorToken {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Default, Clone, Copy)]
 pub struct CursorState {
     pub pos: Vector,
     pub vel: Vector,

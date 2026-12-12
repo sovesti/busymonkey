@@ -2,6 +2,7 @@ use enigo::{Direction, Key, agent::Token};
 
 use crate::monkey::script::user::init::{FromInit, Init};
 
+#[derive(Debug)]
 pub struct KeyboardToken {
     pub key: Key,
     pub dir: Direction,

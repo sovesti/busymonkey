@@ -12,7 +12,7 @@ impl<S: RecordingStorage> CalculateUserProfile for RecordedProfile<S> {
         Ok(self
             .0
             .average_speed()
-            .map(UserProfile::new)
+            .map(|(s, a)| UserProfile::new(s, a))
             .unwrap_or_default())
     }
 }
