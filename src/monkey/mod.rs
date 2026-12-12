@@ -6,8 +6,8 @@ pub(crate) mod record;
 #[allow(unused)]
 #[rustfmt::skip]
 pub(crate) mod script;
-pub(crate) mod profile;
 pub(crate) mod log;
+pub(crate) mod profile;
 
 #[cfg(not(feature = "web"))]
 pub(crate) use tokio::time::*;
