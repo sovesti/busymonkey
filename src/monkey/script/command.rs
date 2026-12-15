@@ -54,7 +54,23 @@ impl Command {
     }
 }
 
+pub trait ScriptCfg {
+    fn dyn_clone(&self) -> DynScriptCfg;
+
+    fn script(&mut self) -> DynScript;
+}
+
+pub type DynScriptCfg = Box<dyn ScriptCfg + 'static>;
+
 pub trait Script: Iterator<Item = Command> {}
+
+pub trait ScriptCfgWrap : ScriptCfg + Sized + 'static {
+    fn wrap(self) -> DynScriptCfg {
+        Box::new(self)
+    }
+}
+
+impl<T: ScriptCfg + Sized + 'static> ScriptCfgWrap for T {}
 
 pub type DynScript = Box<dyn Script>;
 
