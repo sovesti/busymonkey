@@ -9,7 +9,7 @@ use serde_json as json;
 
 use crate::client::settings::persistence::SettingsCategory;
 use crate::monkey::model::parameters::ScriptFactory;
-use crate::monkey::script::DynScript;
+use crate::monkey::script::DynScriptCfg;
 
 #[derive(Clone, Debug, Deserialize, Serialize, Store)]
 pub struct ScriptSettingsRegistry {
@@ -44,7 +44,7 @@ impl<Lens> Store<ScriptSettingsRegistry, Lens> {
         }
     }
 
-    fn create_with_settings(&self) -> anyhow::Result<DynScript> {
+    fn create_with_settings(&self) -> anyhow::Result<DynScriptCfg> {
         self.chosen_factory()
             .ok_or_else(|| anyhow!("no factory for {}", self.chosen()))?
             .create_from_data(self.current_settings())
