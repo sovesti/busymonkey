@@ -15,7 +15,6 @@ use crate::client::templates::persistence::{
 };
 use crate::monkey::model::{TimedToken, Token};
 use crate::monkey::profile::CalculateUserProfile;
-use crate::monkey::profile::recorded::RecordedProfile;
 use crate::monkey::record::storage::linear::{Linear, LinearStoreExt};
 use crate::monkey::record::storage::profiling::{Profile, ProfileStoreExt};
 use crate::monkey::record::storage::stoppable::{Stoppable, StoppableStoreExt};
@@ -70,7 +69,7 @@ fn use_save_recorded(
             .collect::<Vec<_>>()
             .as_slice(),
     );
-    profile.record(&RecordedProfile(storage.delegate()()));
+    profile.record(&storage.delegate()());
     saves.0.call();
     saves.1.call();
 }

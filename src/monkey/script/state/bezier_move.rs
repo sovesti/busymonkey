@@ -12,11 +12,7 @@ use crate::monkey::script::{
     util::vector::Vector,
 };
 
-pub fn smooth_move(
-    state: &UserState,
-    x: i32,
-    y: i32,
-) -> impl UserTokenProto + 'static {
+pub fn smooth_move(state: &UserState, x: i32, y: i32) -> impl UserTokenProto + 'static {
     PollRateYield::new(state, SmoothMoveIter::new(state, x, y))
 }
 
@@ -28,7 +24,8 @@ struct SmoothMoveIter {
     rng: SmallRng,
 }
 
-struct Bezier {
+#[derive(Clone, Copy)]
+pub struct Bezier {
     p0: Vector,
     p1: Vector,
     p2: Vector,
@@ -36,12 +33,90 @@ struct Bezier {
 }
 
 impl Bezier {
+    pub fn approx(&self, accuracy: usize) -> BezierApprox {
+        let step = 1.0 / accuracy as f32;
+        let points: Vec<_> = (0..=accuracy).map(|i| self.at(i as f32 * step)).collect();
+        let mut curve = CurveTopography::new(&points);
+        let len = curve.len;
+        let lens: Vec<_> = (0..=accuracy)
+            .map(|i| i as f32 / accuracy as f32 * len)
+            .map(move |target| curve.step_along_curve(target))
+            .map(|step| step / accuracy as f32)
+            .collect();
+        BezierApprox {
+            curve: *self,
+            lens,
+            total: len,
+        }
+    }
+
     fn at(&self, t: f32) -> Vector {
         let ot = 1f32 - t;
         self.p0 * ot.powi(3)
             + self.p1 * ot.powi(2) * t * 3f32
             + self.p2 * ot * t.powi(2) * 3f32
             + self.p3 * t.powi(3)
+    }
+}
+
+#[derive(Default)]
+struct CurveTopography {
+    segments: Vec<f32>,
+    len: f32,
+    cursor: usize,
+    sum: f32,
+}
+
+impl CurveTopography {
+    fn new(points: &[Vector]) -> Self {
+        let segments: Vec<_> = points
+            .iter()
+            .zip(points.iter().skip(1))
+            .map(|(&from, &to)| (to - from).len())
+            .collect();
+        Self {
+            len: segments.iter().sum::<f32>(),
+            segments,
+            ..Default::default()
+        }
+    }
+
+    fn step_along_curve(&mut self, target: f32) -> f32 {
+        while self.not_at_the_end() && self.sum + self.segment() < target {
+            self.advance();
+        }
+        self.cursor as f32 + (target - self.sum) / self.segment()
+    }
+
+    fn not_at_the_end(&mut self) -> bool {
+        self.cursor < self.segments.len() - 1
+    }
+
+    fn advance(&mut self) {
+        self.sum += self.segment();
+        self.cursor += 1;
+    }
+
+    fn segment(&self) -> f32 {
+        self.segments[self.cursor]
+    }
+}
+
+pub struct BezierApprox {
+    curve: Bezier,
+    lens: Vec<f32>,
+    total: f32,
+}
+
+impl BezierApprox {
+    pub fn at(&self, t: f32) -> Vector {
+        let point = (t * self.lens.len() as f32).round() as usize;
+        self.curve
+            .at(self.lens[point.clamp(0, self.lens.len() - 1)])
+    }
+
+    pub fn total(&self) -> f32 {
+        self.total
     }
 }
 
@@ -79,26 +154,32 @@ fn fitts(x: f32, cfg: &UserCfg) -> Duration {
 
 impl SmoothMoveIter {
     pub fn new(state: &UserState, x: i32, y: i32) -> Self {
-        let target = Vector::from_coords((x, y));
-        let start = state.now();
-        let pos = state.cursor_actual().pos;
-        let offset = target - pos;
-        let duration = Duration::from_secs_f32(offset.len() / state.cfg().avg_speed);
         let mut rng = rand::make_rng::<SmallRng>();
-        let mxdev = offset.rotate((1f32).asin()) * 0.3;
-        let o1 = rng.random_range(-1.0..1.0);
-        let o2 = (offset * rng.random_range(0f32..1f32) * 0.3).rotate(rng.random_range(0.0..4.0 * (1f32).asin()));
-        let p1 = pos + offset / 3.0 + mxdev * o1;
-        let p2 = target + o2;
-        let bezier = Bezier { p0: pos, p1, p2, p3: target };
-        let shift = 0f32;
+        let bezier = bezier(state, x, y, &mut rng);
+        let duration = Duration::from_secs_f32(bezier.approx(100).total() / state.cfg().avg_speed);
         Self {
             bezier,
-            shift,
-            start,
+            shift: 0f32,
+            start: state.now(),
             duration,
             rng,
         }
+    }
+}
+
+pub fn bezier(state: &UserState, x: i32, y: i32, rng: &mut SmallRng) -> Bezier {
+    let target = Vector::from_coords((x, y));
+    let pos = state.cursor_actual().pos;
+    let offset = target - pos;
+    let mxdev = offset.rotate((1f32).asin()) * 0.3;
+    let o1 = rng.random_range(-1.0..1.0);
+    let o2 = (offset * rng.random_range(0f32..1f32) * 0.3)
+        .rotate(rng.random_range(0.0..4.0 * (1f32).asin()));
+    Bezier {
+        p0: pos,
+        p1: pos + offset / 3.0 + mxdev * o1,
+        p2: target + o2,
+        p3: target,
     }
 }
 
