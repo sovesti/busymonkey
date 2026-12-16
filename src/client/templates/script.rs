@@ -9,12 +9,13 @@ use crate::client::templates::persistence::{
 };
 use crate::monkey::model::Token;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory, ScriptMeta};
-use crate::monkey::script::DynScript;
+use crate::monkey::record::script::RecordedScriptCfg;
+use crate::monkey::script::{DynScript, DynScriptCfg, ScriptCfgWrap};
 
-fn use_recorded_script(params: serde_json::Value) -> anyhow::Result<DynScript> {
+fn use_recorded_script(params: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
     let stored = use_settings::<PersistentRecordedScript>();
     let params = serde_json::from_value::<RecordedScriptParameters>(params).unwrap_or_default();
-    Ok(stored.tokens()().into_script(params.delay().unwrap_or_default()))
+    Ok(RecordedScriptCfg::new(params.delay().unwrap_or_default(), stored.tokens()()).wrap())
 }
 
 #[derive(Deserialize, Default)]

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::monkey::model::Token;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory, ScriptMeta};
-use crate::monkey::script::{Command, DynScript, MicroCommand};
+use crate::monkey::script::{Command, DynScript, DynScriptCfg, MicroCommand, Script, ScriptCfg};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RecordedScript {
@@ -24,12 +24,33 @@ impl AsRef<Vec<Token>> for RecordedScript {
     }
 }
 
-impl RecordedScript {
-    pub fn into_script(self, delay: Duration) -> DynScript {
+#[derive(Clone)]
+pub struct RecordedScriptCfg {
+    tokens: Vec<Token>,
+    delay: Duration,
+}
+
+impl RecordedScriptCfg {
+    pub fn new<T: IntoIterator<Item = Token>>(delay: Duration, tokens: T) -> Self {
+        Self {
+            tokens: tokens.into_iter().collect(),
+            delay,
+        }
+    }
+}
+
+impl ScriptCfg for RecordedScriptCfg {
+    fn dyn_clone(&self) -> DynScriptCfg {
+        Box::new(self.clone())
+    }
+
+    fn script(&mut self) -> DynScript {
         Box::new(
-            self.into_iter()
+            self.tokens
+                .clone()
+                .into_iter()
                 .map(to_command)
-                .chain(iter::once(Command::Single(MicroCommand::Idle(delay))))
+                .chain(iter::once(Command::Single(MicroCommand::Idle(self.delay))))
                 .cycle(),
         )
     }
