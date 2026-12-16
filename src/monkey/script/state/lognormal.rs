@@ -5,7 +5,7 @@ use statrs::distribution::{ContinuousCDF, LogNormal};
 
 use crate::monkey::Instant;
 
-use crate::monkey::script::state::bezier_move::{BezierApprox, bezier};
+use crate::monkey::script::state::bezier_move::{Bezier, BezierApprox, bezier};
 use crate::monkey::script::state::poll_rate_yield::{PollRateYield, TimedIterator};
 use crate::monkey::script::user::{CursorToken, PreToken, UserState, UserTokenProto};
 use crate::monkey::script::util::vector::Vector;
@@ -15,7 +15,7 @@ pub fn smooth_move(state: &UserState, x: i32, y: i32) -> impl UserTokenProto + '
 }
 
 struct SmoothMoveIter {
-    approx: BezierApprox,
+    curve: Bezier,
     distr: LogNormal,
     start: Instant,
     duration: Duration,
@@ -26,12 +26,13 @@ impl SmoothMoveIter {
     pub fn new(state: &UserState, x: i32, y: i32) -> Self {
         let mut rng = rand::make_rng::<SmallRng>();
         let target = Vector::from_coords((x, y));
-        let approx = bezier(state, x, y, &mut rng).approx(100);
-        let duration = Duration::from_secs_f32(approx.total() / state.cfg().avg_speed);
+        let curve = bezier(state, x, y, &mut rng);
+        let duration = Duration::from_secs_f32(curve.len_approx(100) / state.cfg().avg_speed);
+        let distr = state.cfg().lognorm.distribution(duration, 0.99);
         Self {
-            approx,
+            curve,
             start: state.now(),
-            distr: state.cfg().lognorm.distribution(duration, 0.99),
+            distr,
             duration,
             rng,
         }
@@ -44,7 +45,7 @@ impl TimedIterator for SmoothMoveIter {
     fn next(&mut self, state: &mut UserState, delta: Duration) -> Option<Self::Item> {
         (!self.is_finished(state)).then_some(())?;
         let prog = (state.now() - self.start).as_secs_f64();
-        let pos = self.approx.at(self.distr.cdf(prog) as f32);
+        let pos = self.curve.at(self.distr.cdf(prog) as f32);
         Some(PreToken::Cursor(CursorToken::SetPosition(pos)))
     }
 

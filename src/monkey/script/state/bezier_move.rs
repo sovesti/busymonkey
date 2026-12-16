@@ -18,7 +18,7 @@ pub fn smooth_move(state: &UserState, x: i32, y: i32) -> impl UserTokenProto + '
 
 struct SmoothMoveIter {
     bezier: Bezier,
-    shift: f32,
+    shift: f64,
     start: Instant,
     duration: Duration,
     rng: SmallRng,
@@ -33,24 +33,14 @@ pub struct Bezier {
 }
 
 impl Bezier {
-    pub fn approx(&self, accuracy: usize) -> BezierApprox {
-        let step = 1.0 / accuracy as f32;
-        let points: Vec<_> = (0..=accuracy).map(|i| self.at(i as f32 * step)).collect();
-        let mut curve = CurveTopography::new(&points);
-        let len = curve.len;
-        let lens: Vec<_> = (0..=accuracy)
-            .map(|i| i as f32 / accuracy as f32 * len)
-            .map(move |target| curve.step_along_curve(target))
-            .map(|step| step / accuracy as f32)
-            .collect();
-        BezierApprox {
-            curve: *self,
-            lens,
-            total: len,
-        }
+    pub fn len_approx(&self, accuracy: usize) -> f32 {
+        let progress = |i: usize| i as f32 / accuracy as f32;
+        (0..accuracy)
+            .map(|i| (self.at(progress(i)) - self.at(progress(i + 1))).len())
+            .sum()
     }
 
-    fn at(&self, t: f32) -> Vector {
+    pub fn at(&self, t: f32) -> Vector {
         let ot = 1f32 - t;
         self.p0 * ot.powi(3)
             + self.p1 * ot.powi(2) * t * 3f32
@@ -123,16 +113,16 @@ impl BezierApprox {
 // progress along the path
 //
 // progress(0) = 0, progress(1) = 1, derivatives at 0 and 1 are zero
-fn progress(x: f32) -> f32 {
+fn progress(x: f64) -> f64 {
     // formula was revealed to me in the state of higher consciousness
     //-4.0 * x.powi(5) + 15.0 * x.powi(4) - 20.0 * x.powi(3) + 10.0 * x.powi(2)
-    let m1 = 4.4f32;
-    let m2 = 3f32;
-    let pw = 12f32;
-    let c = 0.8f32;
-    let bell1 = |x: f32| 1f32 - (-m1 * x.powi(2)).exp();
-    let bell2 = |x: f32| 1f32 - (-m2 * x.powf(pw)).exp();
-    let fun = |x: f32| c * bell1(x) + (1.0 - c) * bell2(x);
+    let m1 = 4.4f64;
+    let m2 = 3f64;
+    let pw = 12f64;
+    let c = 0.8f64;
+    let bell1 = |x: f64| 1f64 - (-m1 * x.powi(2)).exp();
+    let bell2 = |x: f64| 1f64 - (-m2 * x.powf(pw)).exp();
+    let fun = |x: f64| c * bell1(x) + (1.0 - c) * bell2(x);
     fun(x) / fun(1.0)
 }
 
@@ -141,7 +131,7 @@ fn progress(x: f32) -> f32 {
 // a is shift value, x is progress
 //
 // \forall a: shift(1, a) = 1, so shift is allowed to be nonzero at the end of the path
-fn shift(x: f32, a: f32) -> f32 {
+fn shift(x: f64, a: f64) -> f64 {
     // common sense
     ((a * x).exp() - 1.0) / (a.exp() - 1.0)
 }
@@ -156,10 +146,10 @@ impl SmoothMoveIter {
     pub fn new(state: &UserState, x: i32, y: i32) -> Self {
         let mut rng = rand::make_rng::<SmallRng>();
         let bezier = bezier(state, x, y, &mut rng);
-        let duration = Duration::from_secs_f32(bezier.approx(100).total() / state.cfg().avg_speed);
+        let duration = Duration::from_secs_f32(bezier.len_approx(100) / state.cfg().avg_speed);
         Self {
             bezier,
-            shift: 0f32,
+            shift: 0.0,
             start: state.now(),
             duration,
             rng,
@@ -189,11 +179,11 @@ impl TimedIterator for SmoothMoveIter {
     fn next(&mut self, state: &mut UserState, delta: Duration) -> Option<Self::Item> {
         (!self.is_finished(state)).then_some(())?;
         let now = state.now();
-        let mx_shift_change = delta.as_secs_f32() * 1.5;
+        let mx_shift_change = delta.as_secs_f64() * 1.5;
         self.shift += self.rng.random_range(-mx_shift_change..mx_shift_change);
-        let prog = (now - self.start).as_secs_f32() / self.duration.as_secs_f32();
+        let prog = (now - self.start).as_secs_f64() / self.duration.as_secs_f64();
         let al = shift(progress(prog), self.shift);
-        let pos = self.bezier.at(al);
+        let pos = self.bezier.at(al as f32);
         Some(PreToken::Cursor(CursorToken::SetPosition(pos)))
     }
 
