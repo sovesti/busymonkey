@@ -4,6 +4,7 @@ use std::time::Duration;
 use tokio_stream::{StreamExt, iter, pending};
 
 use crate::monkey::model::{Button, Coordinate, Direction, TimedToken, Token};
+use crate::monkey::profile::{CalculateUserProfile, UserProfile};
 use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::Linear;
 use crate::monkey::record::storage::profiling::Profile;
@@ -72,7 +73,7 @@ pub async fn calculates_speed() {
     assert!(
         record_accelerating()
             .await
-            .is_some_and(|avg| (avg.0 - 10000.0).abs() < 1.0)
+            .is_some_and(|avg| (avg.speed - 10000.0).abs() < 1.0)
     );
 }
 
@@ -81,11 +82,11 @@ pub async fn calculates_acceleration() {
     assert!(
         record_accelerating()
             .await
-            .is_some_and(|avg| (avg.1 - 20000.0).abs() < 1.0)
+            .is_some_and(|avg| (avg.acceleration - 20000.0).abs() < 1.0)
     );
 }
 
-async fn record_accelerating() -> Option<(f32, f32)> {
+async fn record_accelerating() -> Option<UserProfile> {
     record_to_fake(
         Profile::new(Linear::new()),
         FakeChannel(
@@ -96,7 +97,8 @@ async fn record_accelerating() -> Option<(f32, f32)> {
     )
     .await
     .lock()
-    .average_speed()
+    .calculate()
+    .ok()
 }
 
 fn tokens(storage: &Linear) -> Vec<Token> {
