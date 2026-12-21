@@ -2,7 +2,7 @@ use tokio::time::Instant;
 
 use crate::monkey::script::{
     command::MicroCommand,
-    state::{idle, once::Once, smooth_move::smooth_move},
+    state::{idle, once::Once, smooth_move},
     user::{ClickToken, KeyboardToken, PreToken, ScrollToken, UserState, UserTokenProto},
 };
 

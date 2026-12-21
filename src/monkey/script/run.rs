@@ -4,7 +4,6 @@ use tokio::time::Instant;
 use crate::monkey::engine;
 use crate::monkey::model::Token;
 use crate::monkey::profile::MonkeyProfile;
-use crate::monkey::script::special_script::special_script;
 use crate::monkey::script::user::UserCfg;
 use crate::monkey::script::{
     TokenProto,
