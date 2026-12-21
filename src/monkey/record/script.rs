@@ -9,7 +9,27 @@ use crate::monkey::script::{Command, DynScript, DynScriptCfg, MicroCommand, Scri
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RecordedScript {
+    id: u64,
+    name: String,
     tokens: Vec<Token>,
+}
+
+impl RecordedScript {
+    pub fn new(name: String, tokens: Vec<Token>) -> Self {
+        Self {
+            id: rand::random(),
+            name,
+            tokens,
+        }
+    }
+
+    pub fn id(&self) -> u64 {
+        self.id
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
 }
 
 impl AsMut<Vec<Token>> for RecordedScript {

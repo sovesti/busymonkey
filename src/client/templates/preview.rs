@@ -1,22 +1,61 @@
 use std::time::Duration;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide::X;
+use dioxus_icons::lucide::{ArrowLeft, X};
 
 use crate::client::components::{Button, ButtonSize, ButtonVariant};
 use crate::client::settings::persistence::{use_save_settings, use_settings};
 use crate::client::templates::TokenIcon;
 use crate::client::templates::persistence::{
-    PersistentRecordedScript, PersistentRecordedScriptStoreExt,
-    PersistentRecordedScriptStoreImplExt,
+    AllRecordedScripts, AllRecordedScriptsStoreExt, AllRecordedScriptsStoreImplExt,
 };
 use crate::monkey::model::{TimedToken, Token};
 use crate::monkey::record::script::RecordedScript;
 
 #[component]
-pub fn RecordedScriptPreview() -> Element {
-    let mut stored = use_settings::<PersistentRecordedScript>();
+pub fn RecordedScriptsPreview() -> Element {
+    let mut stored = use_settings::<AllRecordedScripts>();
+    let mut focused = use_signal(|| None::<u64>);
     rsx! {
+        div { class: "flex flex-col",
+            h3 { "Recorded scripts" }
+            if let Some(id) = focused() && let Some(script) = stored.tokens().get(id) {
+                RecordedScriptPreview { script, focused }
+            } else {
+                div { class: "grow p-2 m-4 min-h-0 w-4/5 scrollbar-thumb-overlay0 overflow-auto bg-mantle rounded-lg",
+                    for script in stored.tokens().values() {
+                        RecordedScriptItem { script, focused }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn RecordedScriptItem(script: Store<RecordedScript>, focused: Signal<Option<u64>>) -> Element {
+    rsx! {
+        button {
+            class: "p-1",
+            onclick: move |_| focused.set(Some(script.read().id())),
+            "{script.read().name()}"
+        }
+    }
+}
+
+#[component]
+fn RecordedScriptPreview(script: Store<RecordedScript>, focused: Signal<Option<u64>>) -> Element {
+    let mut stored = use_settings::<AllRecordedScripts>();
+    rsx! {
+        div { class: "flex flex-row",
+            Button {
+                variant: ButtonVariant::Ghost,
+                size: ButtonSize::Icon,
+                onclick: move |_| focused.set(None),
+                ArrowLeft {}
+            }
+            "{script.read().name()}"
+        }
         div { class: "grow p-2 m-4 min-h-0 w-4/5 scrollbar-thumb-overlay0 overflow-auto bg-mantle rounded-lg",
             table { class: "min-h-0 w-full table-fixed",
                 thead { class: "w-full",
@@ -27,11 +66,11 @@ pub fn RecordedScriptPreview() -> Element {
                     }
                 }
                 tbody {
-                    for (i, token) in stored.tokens().read().as_ref().clone().into_iter().enumerate() {
+                    for (i, token) in script().into_iter().enumerate() {
                         tr { class: "border-t-1 border-crust",
                             TokenRow {
                                 token,
-                                ondelete: move |_| stored.remove(i),
+                                ondelete: move |_| stored.remove(script.read().id(), i),
                             }
                         }
                     }

@@ -1,11 +1,12 @@
 use std::time::Duration;
 
 use anyhow::anyhow;
+use dioxus::signals::ReadableExt;
 use serde::Deserialize;
 
 use crate::client::settings::persistence::use_settings;
 use crate::client::templates::persistence::{
-    PersistentRecordedScript, PersistentRecordedScriptStoreExt,
+    AllRecordedScripts, AllRecordedScriptsStoreExt,
 };
 use crate::monkey::model::Token;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory, ScriptMeta};
@@ -13,9 +14,9 @@ use crate::monkey::record::script::RecordedScriptCfg;
 use crate::monkey::script::{DynScript, DynScriptCfg, ScriptCfgWrap};
 
 fn use_recorded_script(params: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
-    let stored = use_settings::<PersistentRecordedScript>();
+    let stored = use_settings::<AllRecordedScripts>();
     let params = serde_json::from_value::<RecordedScriptParameters>(params).unwrap_or_default();
-    Ok(RecordedScriptCfg::new(params.delay().unwrap_or_default(), stored.tokens()()).wrap())
+    Ok(stored.read().cfg(params.delay().unwrap_or_default())?.wrap())
 }
 
 #[derive(Deserialize, Default)]

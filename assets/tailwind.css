@@ -299,6 +299,9 @@
   .w-1\/8 {
     width: calc(1 / 8 * 100%);
   }
+  .w-2\/3 {
+    width: calc(2 / 3 * 100%);
+  }
   .w-3 {
     width: calc(var(--spacing) * 3);
   }
@@ -513,6 +516,9 @@
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
   }
+  .pl-4 {
+    padding-left: calc(var(--spacing) * 4);
+  }
   .text-left {
     text-align: left;
   }
@@ -558,6 +564,10 @@
     color: var(--dark, oklch(0.55 0.03 277.1))
         var(--light, oklch(0.71 0.02 274.6));
   }
+  .text-overlay1 {
+    color: var(--dark, oklch(0.62 0.04 276))
+        var(--light, oklch(0.65 0.03 278.12));
+  }
   .text-overlay2 {
     color: var(--dark, oklch(0.69 0.04 274.73))
         var(--light, oklch(0.6 0.03 278.69));
@@ -577,6 +587,10 @@
   .select-none {
     -webkit-user-select: none;
     user-select: none;
+  }
+  .odd\:bg-crust:nth-child(odd) {
+    background-color: var(--dark, oklch(0.18 0.02 284.2))
+        var(--light, oklch(0.91 0.01 264.51));
   }
   @media (hover: hover) {
     .hover\:bg-surface0:hover {

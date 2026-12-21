@@ -13,6 +13,7 @@ pub enum ButtonVariant {
     Solid,
     Ghost,
     Transparent,
+    Round,
 }
 
 impl ButtonVariant {
@@ -28,6 +29,9 @@ impl ButtonVariant {
                 "bg-mantle text-text enabled:hover:bg-crust disabled:bg-crust enabled:hover:shadow-md"
             }
             ButtonVariant::Transparent => "bg-mantle text-text",
+            ButtonVariant::Round => {
+                "bg-surface0 text-text enabled:hover:bg-surface1 enabled:hover:shadow-md rounded-full"
+            }
         }
     }
 }

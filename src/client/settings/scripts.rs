@@ -15,21 +15,24 @@ use crate::client::settings::registry::{
 use crate::client::settings::shortcut::registry::{
     ShortcutAction, ShortcutsRegistry, ShortcutsRegistryStoreImplExt,
 };
-use crate::client::templates::persistence::PersistentRecordedScript;
-use crate::client::templates::preview::RecordedScriptPreview;
+use crate::client::templates::persistence::AllRecordedScripts;
+use crate::client::templates::preview::RecordedScriptsPreview;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
     let mut save = (
         use_save_settings::<ScriptSettingsRegistry>(),
-        use_save_settings_silent::<PersistentRecordedScript>(),
+        use_save_settings_silent::<AllRecordedScripts>(),
     );
     let registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
         div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-4",
             ScriptSelection { registry }
             SettingsForm { key: "{registry.chosen()}", save, registry }
+            if registry.chosen().read().eq("recorded") {
+                RecordedScriptsPreview {}
+            }
         }
     }
 }
@@ -39,7 +42,7 @@ fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
     let chosen = use_memo(move || Some(registry.chosen()()));
     provide_context(use_labels());
     rsx! {
-        div { class: "flex flex-col w-128 min-h-0 bg-inherit gap-4",
+        div { class: "flex flex-col w-84 min-h-0 bg-inherit gap-4",
             ScriptHint {}
             SuspenseBoundary {
                 fallback: |_| rsx! {
@@ -51,9 +54,6 @@ fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
                         rsx! { "An error occured while fetching scripts" }
                     },
                     ScriptSelectionControl { registry, chosen }
-                    if chosen().is_some_and(|c| c == "recorded") {
-                        RecordedScriptPreview {}
-                    }
                 }
             }
         }
