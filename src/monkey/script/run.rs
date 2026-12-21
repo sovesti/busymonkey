@@ -14,6 +14,7 @@ use crate::monkey::log::{info, log_token};
 pub async fn start_script(
     script: anyhow::Result<DynScript>,
     profile: MonkeyProfile,
+    on_started: impl FnOnce((i32, i32)),
 ) -> anyhow::Result<()> {
     info!("profile: {profile:?}");
     let mut engine = engine::default_engine()?;
@@ -22,6 +23,8 @@ pub async fn start_script(
         snap: engine.take_snap()?,
     };
     let mut proto = UserCommandDispatcher::new(&init, fallback(), script?);
+    // Use the same initial position as the script, before emitting any tokens.
+    on_started(init.snap.cursor.pos.into_coords());
     loop {
         if proto.is_finished() {
             break;
