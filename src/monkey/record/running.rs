@@ -10,7 +10,6 @@ use super::storage::{
 };
 use crate::monkey::model::TimedToken;
 use crate::monkey::profile::CalculateUserProfile;
-use crate::monkey::profile::recorded::RecordedProfile;
 
 #[derive(Store)]
 pub struct RunningScriptRecording {
@@ -40,7 +39,7 @@ impl<Lens> Store<RunningScriptRecording, Lens> {
     }
 
     fn profile(&self) -> impl CalculateUserProfile {
-        RecordedProfile(self.storage().delegate()())
+        self.storage().delegate()()
     }
 }
 

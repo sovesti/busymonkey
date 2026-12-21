@@ -12,9 +12,7 @@ use crate::client::settings::persistence::{
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreImplExt};
 use crate::monkey::model::{TimedToken, Token};
-use crate::monkey::record::running::{
-    RunningScriptRecording, RunningScriptRecordingStoreExt, RunningScriptRecordingStoreImplExt,
-};
+use crate::monkey::record::running::{RunningScriptRecording, RunningScriptRecordingStoreExt, RunningScriptRecordingStoreImplExt};
 use crate::monkey::record::storage::linear::LinearStoreExt;
 use crate::monkey::record::storage::profiling::ProfileStoreExt;
 use crate::monkey::record::storage::stoppable::StoppableStoreExt;

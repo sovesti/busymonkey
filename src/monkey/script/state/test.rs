@@ -25,8 +25,8 @@ pub fn draw_path<I: TimedIterator<Item = PreToken>>(
     error: Vector,
     mut iter: I,
 ) -> bool {
-    let (result, _points) = run_until(state, iter);
-    result
+    let (result, points) = run_until(state, iter);
+    result && (points.last().and_then(token_position).unwrap() - target).len() < error.len()
 }
 
 pub fn token_position(token: &PreToken) -> Option<Vector> {
