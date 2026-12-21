@@ -39,6 +39,7 @@ impl<T: CommandIntoProto, U: Script> UserCommandDispatcher<T, U> {
             if let Some(cmd) = self.poll_command() {
                 self.active = Some((self.cmd_into_proto)(cmd));
             } else {
+                self.active = None;
                 break;
             }
         }

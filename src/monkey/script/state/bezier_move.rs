@@ -104,15 +104,16 @@ impl CurveTopography {
 
 pub struct BezierApprox {
     curve: Bezier,
-    lens: Vec<f32>,
+    pub lens: Vec<f32>,
     total: f32,
 }
 
 impl BezierApprox {
     pub fn at(&self, t: f32) -> Vector {
-        let point = (t * self.lens.len() as f32).round() as usize;
-        self.curve
-            .at(self.lens[point.clamp(0, self.lens.len() - 1)])
+        let n = (self.lens.len() - 1) as f32;
+        let i = ((t * n).floor() as usize).clamp(0, self.lens.len() - 2);
+        let a = t * n - i as f32;
+        self.curve.at(self.lens[i] * (1.0 - a) + self.lens[i + 1] * a)
     }
 
     pub fn total(&self) -> f32 {

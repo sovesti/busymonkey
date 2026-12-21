@@ -72,7 +72,6 @@ impl Iterator for CompositeScript {
         Some(match &mut self.active {
             Some(ds) => {
                 if let Some(cmd) = ds.next() {
-                    println!("Script not ended");
                     cmd
                 } else {
                     println!("Script ended");
