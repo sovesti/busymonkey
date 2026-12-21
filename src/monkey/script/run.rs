@@ -23,7 +23,6 @@ pub async fn start_script(
         snap: engine.take_snap()?,
     };
     let mut proto = UserCommandDispatcher::new(&init, fallback(), script?);
-    // Use the same initial position as the script, before emitting any tokens.
     on_started(init.snap.cursor.pos.into_coords());
     loop {
         if proto.is_finished() {
