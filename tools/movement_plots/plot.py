@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real mouse movement vs generated paths (#27, #63, #64, #74).
+"""Real mouse movement vs generated paths: lognormal (#74) and smoothstep.
 
 1. Record real movement: run the desktop app with BUSYMONKEY_PATH_DUMP=/path/real.csv,
    open the Templates tab and click from one object on screen to another a few times.
@@ -36,8 +36,6 @@ TIME_LIMIT = 3  # a path slower than 3x the human move counts as not reaching th
 SOURCES = {
     "real": ("Real", "#222222"),
     "lognormal": ("Lognormal, master #74", "#1f6feb"),
-    "bezier": ("Bezier #64", "#8250df"),
-    "physics": ("Physics #63", "#e8590c"),
     "smoothstep": ("Smoothstep", "#2da44e"),
 }
 ALGOS = [s for s in SOURCES if s != "real"]

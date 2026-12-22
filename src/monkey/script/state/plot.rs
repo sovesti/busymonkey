@@ -23,13 +23,9 @@ use crate::monkey::profile::{CalculateUserProfile, MonkeyProfile, UserProfile};
 use crate::monkey::record::storage::trajectory::{TimedPosition, Trajectories};
 use crate::monkey::script::state::poll_rate_yield::TimedIterator;
 use crate::monkey::script::state::test::{run_until, token_position};
-use crate::monkey::script::state::{bezier_move, lognormal, old_smooth, smooth_move};
+use crate::monkey::script::state::{lognormal, smooth_move};
 use crate::monkey::script::user::{CursorState, FromInit, Init, PreToken, UserCfg, UserState};
 use crate::monkey::script::util::vector::Vector;
-
-/// Half size of the target rectangle for the physics algorithm, which stops
-/// once the cursor gets inside it
-const GATE: Vector = Vector(10.0, 10.0);
 
 const DEFAULT_SEGMENTS: [(f32, f32, f32, f32); 4] = [
     (200.0, 800.0, 900.0, 250.0),
@@ -49,8 +45,6 @@ fn export_movement_paths() {
         for run in 0..runs {
             for (algo, path) in [
                 ("lognormal", lognormal_path(cfg, start, target)),
-                ("bezier", bezier(cfg, start, target)),
-                ("physics", physics(cfg, start, target)),
                 ("smoothstep", smoothstep(cfg, start, target)),
             ] {
                 for (t, pos) in path {
@@ -79,21 +73,6 @@ fn lognormal_path(cfg: UserCfg, start: Vector, target: Vector) -> Vec<(f32, Vect
     let (x, y) = target.into_coords();
     trace(cfg, start, |state| {
         lognormal::SmoothMoveIter::new(state, x, y)
-    })
-}
-
-/// #64: cubic Bezier curve with a jittered progress along it
-fn bezier(cfg: UserCfg, start: Vector, target: Vector) -> Vec<(f32, Vector)> {
-    let (x, y) = target.into_coords();
-    trace(cfg, start, |state| {
-        bezier_move::SmoothMoveIter::new(state, x, y)
-    })
-}
-
-/// #63: acceleration, reaction delay and random rotation of velocity
-fn physics(cfg: UserCfg, start: Vector, target: Vector) -> Vec<(f32, Vector)> {
-    trace(cfg, start, |state| {
-        old_smooth::SmoothMoveIter::new(state, target, GATE)
     })
 }
 

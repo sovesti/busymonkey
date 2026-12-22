@@ -1,14 +1,13 @@
 # Графики движения мыши: человек против генераторов
 
-Сравнивает реальное движение мыши с генераторами на тех же стартах и целях:
+Сравнивает реальное движение мыши с генераторами на тех же стартах и целях.
+Bezier (#64) отдельно не рисуется: lognormal идёт по той же кривой Безье.
 
 | Подпись | Откуда |
 |---|---|
 | Real | запись из вкладки Templates |
 | Lognormal, master #74 | `state/lognormal.rs`, текущий `smooth_move` |
-| Bezier #64 | `state/bezier_move.rs` |
-| Physics #63 | `state/old_smooth.rs` |
-| Smoothstep | `state/smooth_move.rs` |
+| Smoothstep | `state/smooth_move.rs`, прямая с smoothstep |
 
 ## 1. Записать движение
 

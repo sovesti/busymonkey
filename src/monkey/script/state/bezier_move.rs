@@ -16,7 +16,7 @@ pub fn smooth_move(state: &UserState, x: i32, y: i32) -> impl UserTokenProto + '
     PollRateYield::new(state, SmoothMoveIter::new(state, x, y))
 }
 
-pub(super) struct SmoothMoveIter {
+struct SmoothMoveIter {
     bezier: Bezier,
     shift: f32,
     start: Instant,
