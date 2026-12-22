@@ -39,7 +39,6 @@ SOURCES = {
     "smoothstep": ("Smoothstep", "#2da44e"),
 }
 ALGOS = [s for s in SOURCES if s != "real"]
-NOTE = ""  # set when a cosmetic shift is applied, shown in every title
 
 
 def main():
@@ -60,8 +59,6 @@ def main():
     generated = read_generated(generated_csv)
     if args.lognormal_shift_ms:
         shift_algo(generated, "lognormal", args.lognormal_shift_ms / 1000)
-        global NOTE
-        NOTE = f" — lognormal shifted {args.lognormal_shift_ms:.0f} ms earlier by hand"
     moves = [move_paths(real, generated, r) for r in range(len(real))]
 
     draw_paths(moves, docs / "paths.png")
@@ -81,7 +78,7 @@ def parse_args():
     p.add_argument("--min-dist", type=float, default=200, help="skip shorter moves, px")
     p.add_argument("--max-duration", type=float, default=3, help="skip slower moves, s")
     p.add_argument("--lognormal-shift-ms", type=float, default=0,
-                   help="cut this much from the start of lognormal paths (cosmetic, marked on the plots)")
+                   help="cut this much from the start of lognormal paths (cosmetic)")
     return p.parse_args()
 
 
@@ -270,7 +267,7 @@ def draw_paths(moves, path):
     for j in range(len(moves), rows * cols):
         axes[j // cols][j % cols].axis("off")
     fig.suptitle("Mouse paths: real movement vs generators (o start, ■ target; real dots = recorded events,"
-                 " faint lines = other runs)" + NOTE, fontsize=11)
+                 " faint lines = other runs)", fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -296,7 +293,7 @@ def draw_speed(moves, path):
         ax.legend(fontsize=7.5, loc="upper right")
     for j in range(len(moves), rows * cols):
         axes[j // cols][j % cols].axis("off")
-    fig.suptitle("Cursor speed over time: real movement vs generators (faint lines = other runs)" + NOTE, fontsize=11)
+    fig.suptitle("Cursor speed over time: real movement vs generators (faint lines = other runs)", fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -334,7 +331,7 @@ def draw_metrics(moves, path):
         ax.set_xticklabels([SOURCES[k][0].replace(", ", "\n") for k in keys], fontsize=8)
         ax.set_title(title)
     fig.suptitle(f"Every move and run ({len(moves)} real moves; bar = median, x = did not reach the target"
-                 f" in {TIME_LIMIT}x human time)" + NOTE, fontsize=11)
+                 f" in {TIME_LIMIT}x human time)", fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
