@@ -41,6 +41,22 @@ Save; скорость берётся как расстояние / время �
 у lognormal отрезаны первые 100 мс, где курсор почти стоит из-за малого σ
 (см. #79). Сдвиг косметический; без флага графики показывают алгоритм как есть.
 
+Сырые данные этих картинок лежат в `docs/movement-plots/data/`:
+
+| Файл | Что внутри |
+|---|---|
+| `real.csv` | запись от 12.12: `t` (Unix-время, с), `x`, `y`, `event` (`move`, `press_Left`, `release_Left`) |
+| `segments.csv` | выбранные перемещения: старт `sx,sy` и цель `tx,ty` |
+| `generated.csv` | прогоны генераторов: `algo`, `segment`, `run`, `t` (с от начала), `x`, `y`, цель `tx,ty`; без сдвига |
+
+Перерисовать без `cargo`:
+
+```sh
+cp docs/movement-plots/data/generated.csv target/movement-plots/
+python3 tools/movement_plots/plot.py --real docs/movement-plots/data/real.csv \
+    --no-cargo --lognormal-shift-ms 100
+```
+
 Под WSLg события мыши приходят пачками с интервалом около 0.4 мс, и подгонка
 из `trajectory.rs` даёт по ним частоту опроса 0.4 мс и скорость порядка
 10⁶ px/s. Поэтому тест берёт скорость из `BUSYMONKEY_PLOT_SPEED`, а частоту
