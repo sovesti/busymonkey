@@ -58,7 +58,7 @@ impl<T: Clone> TimeBuf<T> {
     }
 }
 
-struct SmoothMoveIter {
+pub(super) struct SmoothMoveIter {
     target: Vector,
     gate: Vector,
     rng: ThreadRng,
