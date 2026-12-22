@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 
 use super::UserCfg;
+use crate::client::desktop::browser::BrowserChannel;
 use crate::monkey::script::user::{
     ScrollToken, click::{ClickBuf, ClickToken}, cursor::{CursorBuf, CursorState, CursorToken}, init::{FromInit, Init}, keyboard::{KeyboardBuf, KeyboardToken}, scroll::ScrollBuf,
 };
@@ -12,6 +13,7 @@ pub enum PreToken {
     Skip,
     Cursor(CursorToken),
     Click(ClickToken),
+    BrowserClick(String),
     Keyboard(KeyboardToken),
     Scroll(ScrollToken),
 }
@@ -31,6 +33,8 @@ pub trait TokenSource {
 }
 
 pub struct UserState {
+    pub(super) browser: Option<BrowserChannel>,
+    pub(super) pending_click: Option<String>,
     cfg: UserCfg,
     now: Instant,
     cursor: CursorBuf,
@@ -43,6 +47,8 @@ pub struct UserState {
 impl FromInit for UserState {
     fn from_init(init: &Init) -> Self {
         Self {
+            browser: init.browser.clone(),
+            pending_click: None,
             cfg: init.cfg,
             now: init.snap.now,
             cursor: CursorBuf::from_init(init),
@@ -67,6 +73,10 @@ impl TokenSource for UserState {
         if let Some(token) = match token {
             PreToken::Cursor(token) => self.cursor.handle_token(token, self.now, &self.cfg),
             PreToken::Click(token) => Some(self.click.handle_token(token)),
+            PreToken::BrowserClick(selector) => {
+                self.pending_click = Some(selector);
+                None
+            }
             PreToken::Keyboard(token) => Some(self.keyboard.handle_token(token)),
             PreToken::Scroll(token) => Some(self.scroll.handle_token(token)),
             PreToken::Skip => None,

@@ -1,6 +1,7 @@
 use enigo::agent::Agent;
 use tokio::time::Instant;
 
+use crate::client::desktop::browser::BrowserChannel;
 use crate::monkey::script::{
     user::{UserCfg, cursor::CursorState},
     util::{time_buf::TimeBuf, vector::Vector},
@@ -40,6 +41,7 @@ impl Default for Snapshot {
 pub struct Init {
     pub snap: Snapshot,
     pub cfg: UserCfg,
+    pub browser: Option<BrowserChannel>,
 }
 
 pub trait FromInit: Sized {

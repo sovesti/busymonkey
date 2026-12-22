@@ -12,7 +12,7 @@ function selectorFor(element) {
 document.addEventListener(
   "click",
   (event) => {
-    if (!event.isTrusted) return;
+    if (!event.isTrusted || !event.detail) return;
     const button = event.target.closest(
       'button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])',
     );
@@ -20,6 +20,8 @@ document.addEventListener(
       chrome.runtime.sendMessage({
         action: "click",
         selector: selectorFor(button),
+        timestamp: Math.round(performance.timeOrigin + event.timeStamp),
+        position: [Math.round(event.screenX), Math.round(event.screenY)],
       });
   },
   true,

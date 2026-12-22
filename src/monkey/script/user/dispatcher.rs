@@ -1,9 +1,12 @@
-use enigo::agent::Token;
+use std::time::Duration;
+
+use enigo::{Button, Direction, agent::Token};
 use tokio::time::Instant;
 
 use crate::monkey::script::{
     TokenProto,
-    command::{Command, Script},
+    command::{Command, MicroCommand, Script},
+    state::micro_cmd_iter,
     user::{
         CommandIntoProto, UserState,
         init::{FromInit, Init},
@@ -30,6 +33,29 @@ impl<T: CommandIntoProto, U: Script> UserCommandDispatcher<T, U> {
 
     fn poll_command(&mut self) -> Option<Command> {
         self.script.next()
+    }
+
+    pub async fn resolve_browser_click(&mut self) {
+        let Some(selector) = self.state.pending_click.take() else {
+            return;
+        };
+        let target = match &self.state.browser {
+            Some(browser) => browser.get_coordinates(&selector).await.ok(),
+            None => None,
+        };
+        let Some((x, y)) = target else {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            self.state.handle_timeout(Instant::now());
+            return;
+        };
+        self.state.handle_timeout(Instant::now());
+        let mut commands = Vec::new();
+        if self.state.cursor_actual().pos.into_coords() != (x, y) {
+            commands.push(MicroCommand::MoveToPosition(x, y));
+        }
+        commands.push(MicroCommand::SetPosition(x, y));
+        commands.push(MicroCommand::MouseButton(Button::Left, Direction::Click));
+        self.active = Some(Box::new(micro_cmd_iter(commands)));
     }
 
     fn poll_proto(&mut self) {

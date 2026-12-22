@@ -1,11 +1,9 @@
-use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::UNIX_EPOCH;
 use tokio::sync::broadcast;
 
 use anyhow::{Context, bail};
 use dioxus::logger::tracing;
-use dioxus::prelude::*;
 use enigo::{Axis, Coordinate, Direction};
 use rdev::EventType;
 use tokio_stream::StreamExt;
@@ -13,13 +11,9 @@ use tokio_stream::wrappers::BroadcastStream;
 
 use crate::monkey::model::{Button, Key, TimedToken, Token};
 use crate::monkey::record::keycodes::rdev_to_monkey;
-use crate::monkey::record::{DynInputChannel, InputChannel};
+use crate::monkey::record::InputChannel;
 
 use super::DynTokenStream;
-
-pub fn use_rdev_provider() {
-    use_context_provider(|| RdevInputChannel::start() as DynInputChannel);
-}
 
 pub struct RdevInputChannel {
     _handle: JoinHandle<()>,
@@ -27,11 +21,11 @@ pub struct RdevInputChannel {
 }
 
 impl RdevInputChannel {
-    pub fn start() -> Arc<Self> {
+    pub fn start() -> Self {
         let (tx, _) = broadcast::channel(64);
         let state = RdevState::new(tx.clone());
         let _handle = thread::spawn(move || state.spawn());
-        Arc::new(Self { _handle, tx })
+        Self { _handle, tx }
     }
 }
 

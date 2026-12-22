@@ -9,6 +9,8 @@ use std::{
 pub enum MicroCommand {
     Idle(Duration),
     MoveToPosition(i32, i32),
+    SetPosition(i32, i32),
+    ClickSelector(String),
     MouseButton(Button, Direction),
     Key(Key, Direction),
     Scroll(i32, Axis),

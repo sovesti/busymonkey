@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, UNIX_EPOCH};
 
 use anyhow::Context;
 use axum::{
@@ -11,6 +11,10 @@ use axum::{
 use dioxus::prelude::{error, use_context_provider, use_future};
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
+use tokio_stream::{StreamExt, wrappers::BroadcastStream};
+
+use crate::monkey::model::{RecordedToken, TimedToken};
+use crate::monkey::record::{DynTokenStream, InputChannel};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
@@ -19,6 +23,10 @@ pub enum BrowserMessage {
         selector: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         id: Option<u64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        timestamp: Option<u64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        position: Option<(i32, i32)>,
     },
     Coordinates {
         selector: String,
@@ -55,6 +63,8 @@ impl BrowserChannel {
             .send(BrowserMessage::Click {
                 selector: selector.to_owned(),
                 id: Some(id),
+                timestamp: None,
+                position: None,
             })
             .context("browser extension is not connected")?;
 
@@ -76,6 +86,30 @@ impl BrowserChannel {
         })
         .await
         .context("timed out waiting for browser coordinates")?
+    }
+}
+
+impl InputChannel for BrowserChannel {
+    fn subscribe(&self) -> DynTokenStream {
+        Box::pin(
+            BroadcastStream::new(self.subscribe()).filter_map(|message| match message {
+                Ok(BrowserMessage::Click {
+                    selector,
+                    timestamp,
+                    position,
+                    id: None,
+                }) => {
+                    let time = timestamp
+                        .map(Duration::from_millis)
+                        .unwrap_or_else(|| UNIX_EPOCH.elapsed().unwrap_or_default());
+                    let mut click = TimedToken::new(time, RecordedToken::BrowserClick { selector });
+                    click.click_position = position;
+                    Some(Ok(click))
+                }
+                Ok(_) => None,
+                Err(err) => Some(Err(err.into())),
+            }),
+        )
     }
 }
 
