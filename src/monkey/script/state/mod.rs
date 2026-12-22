@@ -6,6 +6,8 @@ mod micro_cmd;
 mod micro_cmd_iter;
 mod old_smooth;
 mod once;
+#[cfg(test)]
+mod plot;
 mod poll_rate_yield;
 mod smooth_move;
 #[cfg(test)]

@@ -15,8 +15,9 @@ use crate::monkey::model::{TimedToken, Token};
 use crate::monkey::record::running::RunningScriptRecording;
 use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::LinearStoreExt;
+use crate::monkey::record::storage::path_dump::PathDump;
 use crate::monkey::record::storage::profiling::ProfileStoreExt;
-use crate::monkey::record::storage::stoppable::StoppableStoreExt;
+use crate::monkey::record::storage::stoppable::{Stoppable, StoppableStoreExt};
 use crate::monkey::record::storage::truncate::TruncateMovesStoreExt;
 use crate::monkey::record::use_recording;
 
@@ -36,6 +37,7 @@ pub fn RecordingContextProvider(children: Element) -> Element {
         storage: RunningScriptRecording::new(name, stopped.into()),
         name,
         action: use_recording(),
+        dump: use_recording(),
     };
     use_context_provider(move || ctx);
     rsx! {
@@ -53,6 +55,8 @@ struct RecordingContext {
     started: Signal<bool>,
     name: Signal<String>,
     action: Action<(RunningScriptRecording,), ()>,
+    /// Raw mouse paths for `tools/movement_plots`, when `BUSYMONKEY_PATH_DUMP` is set
+    dump: Action<(Stoppable<PathDump>,), ()>,
 }
 
 impl RecordingContext {
@@ -60,6 +64,9 @@ impl RecordingContext {
         self.stopped.set(false);
         self.started.set(true);
         self.action.call(self.storage);
+        if let Some(dump) = PathDump::from_env() {
+            self.dump.call(Stoppable::new(dump, self.stopped.into()));
+        }
     }
 
     fn stop(mut self) {
@@ -71,6 +78,7 @@ impl RecordingContext {
         self.started.set(false);
         self.storage.reset();
         self.action.cancel();
+        self.dump.cancel();
         self.name.set("".to_owned());
     }
 
