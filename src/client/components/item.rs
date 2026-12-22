@@ -11,7 +11,7 @@ pub enum ItemVariant {
     Default,
     Outline,
     Muted,
-    Clickable
+    Clickable,
 }
 
 impl ItemVariant {

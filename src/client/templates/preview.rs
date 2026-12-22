@@ -48,7 +48,10 @@ fn RecordedScriptItem(script: Store<RecordedScript>, focused: Signal<Option<u64>
 }
 
 #[component]
-pub fn RecordedScriptPreview(script: Store<RecordedScript>, focused: Signal<Option<u64>>) -> Element {
+pub fn RecordedScriptPreview(
+    script: Store<RecordedScript>,
+    focused: Signal<Option<u64>>,
+) -> Element {
     let mut stored = use_settings::<AllRecordedScripts>();
     rsx! {
         div { class: "m-2 mb-10 min-h-0 w-full scrollbar-thumb-overlay0 overflow-auto bg-mantle rounded-lg",

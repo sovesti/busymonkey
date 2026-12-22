@@ -95,7 +95,11 @@ fn RecordedScriptsPreview(available: bool) -> Element {
 }
 
 #[component]
-fn RecordedScriptSelectOption(script: Store<RecordedScript>, available: bool, focused: Signal<Option<u64>>) -> Element {
+fn RecordedScriptSelectOption(
+    script: Store<RecordedScript>,
+    available: bool,
+    focused: Signal<Option<u64>>,
+) -> Element {
     let name = script.read().id();
     let label = script.read().name().to_owned();
     rsx! {
@@ -141,7 +145,7 @@ fn FactorySelectOption(
     description: Option<String>,
     available: bool,
     icon: Option<Element>,
-    onclick: Option<Callback<()>>
+    onclick: Option<Callback<()>>,
 ) -> Element {
     let mut registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
