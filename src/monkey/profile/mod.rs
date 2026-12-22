@@ -1,4 +1,5 @@
 pub(crate) mod lognormal;
+pub(crate) mod typing;
 
 use std::time::Duration;
 
@@ -7,6 +8,7 @@ use dioxus::logger::tracing::error;
 use serde::{Deserialize, Serialize};
 
 use crate::monkey::profile::lognormal::LogNormalProfile;
+use crate::monkey::profile::typing::TypingProfile;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct MonkeyProfile {
@@ -45,6 +47,8 @@ pub struct UserProfile {
     pub acceleration: f32, // px/s^2
     pub rate: Duration,
     pub lognorm: LogNormalProfile,
+    #[serde(default)]
+    pub typing: TypingProfile,
 }
 
 impl UserProfile {
@@ -67,6 +71,11 @@ impl UserProfile {
         self.lognorm = lognorm;
         self
     }
+
+    pub fn with_typing(&mut self, typing: TypingProfile) -> &mut Self {
+        self.typing = typing;
+        self
+    }
 }
 
 impl Default for UserProfile {
@@ -76,6 +85,7 @@ impl Default for UserProfile {
             acceleration: 2000.0,
             rate: Duration::from_millis(10),
             lognorm: LogNormalProfile::default(),
+            typing: TypingProfile::default(),
         }
     }
 }

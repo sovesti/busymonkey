@@ -42,6 +42,7 @@ wasmtimer = "0.4.3"
 rdev = { version = "0.5.3", features = ["serialize"], optional = true }
 chrono = { version = "0.4.45", features = ["clock"] }
 statrs = { version = "0.19.1", default-features = false, features = ["rand"] }
+nalgebra = { version = "0.35.0", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 axum-test = "21.1.0"
