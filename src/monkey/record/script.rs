@@ -65,14 +65,7 @@ impl ScriptCfg for RecordedScriptCfg {
     }
 
     fn script(&mut self) -> DynScript {
-        Box::new(
-            self.tokens
-                .clone()
-                .into_iter()
-                .map(to_command)
-                .chain(iter::once(Command::Single(MicroCommand::Idle(self.delay))))
-                .cycle(),
-        )
+        Box::new(self.tokens.clone().into_iter().map(to_command))
     }
 }
 

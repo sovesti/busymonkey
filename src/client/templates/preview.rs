@@ -54,7 +54,7 @@ pub fn RecordedScriptPreview(
 ) -> Element {
     let mut stored = use_settings::<AllRecordedScripts>();
     rsx! {
-        div { class: "m-2 mb-10 min-h-0 w-full scrollbar-thumb-overlay0 overflow-auto bg-mantle rounded-lg",
+        div { class: "p-2 m-2 mb-10 min-h-0 w-full scrollbar-thumb-overlay0 overflow-auto bg-mantle rounded-lg",
             div { class: "flex flex-row min-h-0 gap-4 items-center",
                 Button {
                     variant: ButtonVariant::Ghost,

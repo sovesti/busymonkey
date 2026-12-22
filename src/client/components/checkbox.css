@@ -1,0 +1,28 @@
+.dx-checkbox {
+    width: 1rem;
+    height: 1rem;
+    box-sizing: border-box;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    margin: 0;
+    background-color: var(--primary-color-3);
+    color: var(--color-subtext0);
+    cursor: pointer;
+}
+
+.dx-checkbox-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dx-checkbox[data-state="checked"] {
+    background-color: var(--color-peach6);
+    box-shadow: none;
+    color: var(--color-subtext0);
+}
+
+.dx-checkbox:focus-visible {
+    box-shadow: 0 0 0 2px var(--focused-border-color);
+}

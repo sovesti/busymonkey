@@ -9,7 +9,7 @@ use crate::client::settings::persistence::SettingsCategory;
 use crate::monkey::model::Token;
 use crate::monkey::record::script::{RecordedScript, RecordedScriptCfg};
 use crate::monkey::script::composite::CompositeScriptCfg;
-use crate::monkey::script::{ScriptCfg, ScriptCfgWrap};
+use crate::monkey::script::{DynScriptCfg, ScriptCfg, ScriptCfgWrap};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Store)]
 pub struct AllRecordedScripts {
@@ -17,13 +17,10 @@ pub struct AllRecordedScripts {
 }
 
 impl AllRecordedScripts {
-    pub fn cfg(&self, delay: Duration) -> anyhow::Result<impl ScriptCfg + use<>> {
-        CompositeScriptCfg::new(
-            delay,
-            self.tokens
-                .values()
-                .map(|s| RecordedScriptCfg::new(delay, s.as_ref().iter().cloned()).wrap()),
-        )
+    pub fn cfg(&self, delay: Duration) -> impl Iterator<Item = DynScriptCfg> {
+        self.tokens
+            .values()
+            .map(move |s| RecordedScriptCfg::new(delay, s.as_ref().iter().cloned()).wrap())
     }
 }
 

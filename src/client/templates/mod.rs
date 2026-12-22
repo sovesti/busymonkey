@@ -165,7 +165,7 @@ fn OngoingRecording() -> Element {
 #[component]
 fn TokensTable(store: Store<Vec<TimedToken>>) -> Element {
     rsx! {
-        div { class: "grow m-4 min-h-0 w-1/2 overflow-auto bg-mantle rounded-xl",
+        div { class: "grow m-4 min-h-0 w-3/5 overflow-auto bg-mantle rounded-xl scrollbar-thumb-overlay0 overflow-auto",
             table { class: "min-h-0 w-full table-fixed",
                 thead { class: "w-full",
                     tr { class: "w-full",

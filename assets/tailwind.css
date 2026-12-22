@@ -1,4 +1,5 @@
 /*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@import url("https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap");
 @layer properties;
 @layer theme, base, components, utilities;
 @layer theme {
@@ -10,6 +11,8 @@
     --color-green-500: oklch(72.3% 0.219 149.579);
     --color-green-600: oklch(62.7% 0.194 149.214);
     --color-blue-500: oklch(62.3% 0.214 259.815);
+    --color-blue-800: oklch(42.4% 0.199 265.638);
+    --color-white: #fff;
     --spacing: 0.25rem;
     --container-5xl: 64rem;
     --text-lg: 1.125rem;
@@ -21,14 +24,12 @@
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
+    --radius-sm: 0.25rem;
     --radius-md: 0.375rem;
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
-    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    --default-transition-duration: 150ms;
-    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
     --color-error: var(--dark, oklch(0.81 0.13 2.76))
@@ -216,6 +217,9 @@
   .fixed {
     position: fixed;
   }
+  .relative {
+    position: relative;
+  }
   .static {
     position: static;
   }
@@ -252,11 +256,11 @@
   .m-5 {
     margin: calc(var(--spacing) * 5);
   }
-  .m-10 {
-    margin: calc(var(--spacing) * 10);
-  }
   .m-auto {
     margin: auto;
+  }
+  .mt-1 {
+    margin-top: var(--spacing);
   }
   .mt-2 {
     margin-top: calc(var(--spacing) * 2);
@@ -292,23 +296,11 @@
     width: 2.5rem;
     height: 2.5rem;
   }
-  .h-1 {
-    height: var(--spacing);
-  }
-  .h-1\/2 {
-    height: calc(1 / 2 * 100%);
-  }
   .h-3 {
     height: calc(var(--spacing) * 3);
   }
-  .h-3\/4 {
-    height: calc(3 / 4 * 100%);
-  }
   .h-4 {
     height: calc(var(--spacing) * 4);
-  }
-  .h-4\/5 {
-    height: calc(4 / 5 * 100%);
   }
   .h-8 {
     height: calc(var(--spacing) * 8);
@@ -334,15 +326,6 @@
   .min-h-screen {
     min-height: 100vh;
   }
-  .w-1 {
-    width: var(--spacing);
-  }
-  .w-1\/2 {
-    width: calc(1 / 2 * 100%);
-  }
-  .w-1\/8 {
-    width: calc(1 / 8 * 100%);
-  }
   .w-2 {
     width: calc(var(--spacing) * 2);
   }
@@ -352,8 +335,11 @@
   .w-3 {
     width: calc(var(--spacing) * 3);
   }
-  .w-3\/4 {
-    width: calc(3 / 4 * 100%);
+  .w-3\/5 {
+    width: calc(3 / 5 * 100%);
+  }
+  .w-4 {
+    width: calc(var(--spacing) * 4);
   }
   .w-12 {
     width: calc(var(--spacing) * 12);
@@ -426,14 +412,14 @@
         var(--light, oklch(0.71 0.02 274.6));
     scrollbar-color: var(--tw-scrollbar-thumb) var(--tw-scrollbar-track);
   }
+  .appearance-none {
+    appearance: none;
+  }
   .flex-col {
     flex-direction: column;
   }
   .flex-row {
     flex-direction: row;
-  }
-  .content-stretch {
-    align-content: stretch;
   }
   .items-center {
     align-items: center;
@@ -474,9 +460,6 @@
   .self-end {
     align-self: flex-end;
   }
-  .justify-self-end {
-    justify-self: flex-end;
-  }
   .overflow-auto {
     overflow: auto;
   }
@@ -495,6 +478,9 @@
   .rounded-md {
     border-radius: var(--radius-md);
   }
+  .rounded-sm {
+    border-radius: var(--radius-sm);
+  }
   .rounded-xl {
     border-radius: var(--radius-xl);
   }
@@ -510,17 +496,16 @@
     border-style: var(--tw-border-style);
     border-width: 1px;
   }
+  .border-2 {
+    border-style: var(--tw-border-style);
+    border-width: 2px;
+  }
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
   }
-  .border-t-1 {
-    border-top-style: var(--tw-border-style);
-    border-top-width: 1px;
-  }
-  .border-crust {
-    border-color: var(--dark, oklch(0.18 0.02 284.2))
-        var(--light, oklch(0.91 0.01 264.51));
+  .border-blue-500 {
+    border-color: var(--color-blue-500);
   }
   .border-surface1 {
     border-color: var(--dark, oklch(0.4 0.03 280.15))
@@ -560,6 +545,9 @@
     background-color: var(--dark, oklch(0.32 0.03 281.98))
         var(--light, oklch(0.86 0.01 268.48));
   }
+  .bg-white {
+    background-color: var(--color-white);
+  }
   .p-1 {
     padding: var(--spacing);
   }
@@ -596,9 +584,6 @@
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
   }
-  .pb-4 {
-    padding-bottom: calc(var(--spacing) * 4);
-  }
   .pl-3 {
     padding-left: calc(var(--spacing) * 3);
   }
@@ -610,6 +595,9 @@
   }
   .text-right {
     text-align: right;
+  }
+  .font-default {
+    font-family: "Golos Text", sans-serif;
   }
   .text-2xl {
     font-size: var(--text-2xl);
@@ -692,22 +680,6 @@
     outline-color: var(--dark, oklch(0.62 0.04 276))
         var(--light, oklch(0.65 0.03 278.12));
   }
-  .transition {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
-  .delay-150 {
-    transition-delay: 150ms;
-  }
-  .duration-300 {
-    --tw-duration: 300ms;
-    transition-duration: 300ms;
-  }
-  .ease-in-out {
-    --tw-ease: var(--ease-in-out);
-    transition-timing-function: var(--ease-in-out);
-  }
   .select-none {
     -webkit-user-select: none;
     user-select: none;
@@ -723,6 +695,16 @@
   .odd\:bg-crust:nth-child(odd) {
     background-color: var(--dark, oklch(0.18 0.02 284.2))
         var(--light, oklch(0.91 0.01 264.51));
+  }
+  .checked\:border-0:checked {
+    border-style: var(--tw-border-style);
+    border-width: 0px;
+  }
+  .checked\:bg-blue-800:checked {
+    background-color: var(--color-blue-800);
+  }
+  .checked\:bg-transparent:checked {
+    background-color: transparent;
   }
   @media (hover: hover) {
     .hover\:bg-surface0:hover {
@@ -888,14 +870,6 @@
   inherits: false;
   initial-value: solid;
 }
-@property --tw-duration {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ease {
-  syntax: "*";
-  inherits: false;
-}
 @keyframes pulse {
   50% {
     opacity: 0.5;
@@ -929,8 +903,6 @@
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
       --tw-outline-style: solid;
-      --tw-duration: initial;
-      --tw-ease: initial;
     }
   }
 }

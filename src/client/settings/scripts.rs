@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{self, Book};
+use dioxus_icons::lucide::{self, Book, Check, CircleCheck};
 
 use super::persistence::{use_save_settings, use_settings};
 use super::registry::ScriptSettingsRegistry;
@@ -144,7 +144,6 @@ fn FactorySelectOption(
     label: String,
     description: Option<String>,
     available: bool,
-    icon: Option<Element>,
     onclick: Option<Callback<()>>,
 ) -> Element {
     let mut registry = use_settings::<ScriptSettingsRegistry>();
@@ -171,8 +170,23 @@ fn FactorySelectOption(
                 ItemMedia { variant: ItemMediaVariant::Icon,
                     lucide::Lock { size: "1rem" }
                 }
+            } else {
+                SelectionMark {}
             }
         }
+    }
+}
+
+#[component]
+fn SelectionMark() -> Element {
+    let mut registry = use_settings::<ScriptSettingsRegistry>();
+    rsx! {
+        input {
+            r#type: "checkbox",
+            initial_value: true,
+            class: "peer relative appearance-none shrink-0 w-4 h-4 mt-1",
+        }
+        Check {}
     }
 }
 

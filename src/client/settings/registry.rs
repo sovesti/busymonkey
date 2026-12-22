@@ -45,10 +45,15 @@ impl<Lens> Store<ScriptSettingsRegistry, Lens> {
         }
     }
 
-    fn create_with_settings(&self) -> anyhow::Result<DynScriptCfg> {
-        self.chosen_factory()
-            .ok_or_else(|| anyhow!("no factory for {}", self.chosen()))?
-            .create_from_data(self.current_settings())
+    fn create_with_settings(&self, factory: &ScriptFactory) -> anyhow::Result<DynScriptCfg> {
+        factory.create_from_data(self.create_settings(factory.key()))
+    }
+
+    fn create_settings(&self, key: String) -> json::Value {
+        self.known()
+            .get(key)
+            .map(|store| store.cloned())
+            .unwrap_or_default()
     }
 
     fn chosen_factory(&self) -> Option<&ScriptFactory> {
@@ -63,16 +68,6 @@ impl<Lens> Store<ScriptSettingsRegistry, Lens> {
         } else {
             self.chosen().set("recorded".to_owned());
         }
-    }
-
-    fn set_enabled(&mut self, key: &str, state: bool) {
-        if let Some(mut flag) = self.enabled().write().get_mut(key) {
-            *flag = state;
-        }
-    }
-
-    fn is_enabled(&self, key: &str) -> bool {
-        self.enabled().read().get(key).copied().unwrap_or_default()
     }
 }
 

@@ -7,6 +7,7 @@ mod skeleton;
 mod slider;
 mod tabs;
 mod toast;
+mod checkbox;
 pub use button::*;
 pub use item::*;
 pub use select::*;
