@@ -5,14 +5,73 @@ use crate::monkey::Instant;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Clock3, Keyboard, Mouse, MousePointer2, MousePointerClick};
 
+use crate::client::activity::{ActivityMetric, Counts, Metrics};
 use crate::client::scripts::ScriptStartHandle;
+
+impl ActivityMetric {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Keyboard => "Keyboard",
+            Self::Clicks => "Clicks",
+            Self::Movement => "Movement",
+            Self::Scroll => "Scroll",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Keyboard => "Keystrokes",
+            Self::Clicks => "Mouse clicks",
+            Self::Movement => "Mouse distance",
+            Self::Scroll => "Scroll distance",
+        }
+    }
+
+    fn icon(self) -> Element {
+        match self {
+            Self::Keyboard => rsx! {
+                Keyboard { size: 16 }
+            },
+            Self::Clicks => rsx! {
+                MousePointerClick { size: 16 }
+            },
+            Self::Movement => rsx! {
+                MousePointer2 { size: 16 }
+            },
+            Self::Scroll => rsx! {
+                Mouse { size: 16 }
+            },
+        }
+    }
+
+    fn unit(self) -> &'static str {
+        match self {
+            Self::Keyboard => "presses",
+            Self::Clicks => "clicks",
+            Self::Movement | Self::Scroll => "px",
+        }
+    }
+
+    fn color(self) -> &'static str {
+        match self {
+            Self::Keyboard => "var(--color-chart-blue)",
+            Self::Clicks => "var(--color-chart-green)",
+            Self::Movement => "var(--color-chart-red)",
+            Self::Scroll => "var(--color-chart-yellow)",
+        }
+    }
+}
+
+fn chart_y(value: u64, peak: u64) -> f64 {
+    200.0 * (1.0 - value as f64 / peak.max(1) as f64)
+}
 
 #[component]
 pub fn HomeView() -> Element {
     let script = use_context::<ScriptStartHandle>();
     let mut now = use_signal(Instant::now);
-    let mut visible = use_signal(|| [true; 4]);
-    let mut hovered = use_signal(|| None::<(usize, usize)>);
+    let mut hidden = use_signal(Metrics::<bool>::default);
+    let mut hovered = use_signal(|| None::<(usize, ActivityMetric)>);
 
     use_future(move || async move {
         loop {
@@ -44,28 +103,10 @@ pub fn HomeView() -> Element {
     let interval_seconds = timeline.interval_seconds;
     let started_at = script.started_at()();
     let clock_time = |seconds| format_system_time(started_at.as_ref(), seconds);
+    let peaks = timeline.peaks();
     let samples = timeline.samples;
-    let units = ["presses", "clicks", "px", "px"];
-    let shown = visible();
-    let peak = samples
-        .iter()
-        .flat_map(|(_, counts)| {
-            counts
-                .iter()
-                .enumerate()
-                .filter_map(|(index, count)| shown[index].then_some(*count))
-        })
-        .max()
-        .unwrap_or(0);
     let x = |i: usize| (i + 1) as f64 * 500.0 / samples.len() as f64;
-    let step = peak.div_ceil(4).max(1);
-    let ceiling = step * 4;
-    let series = [
-        ("Keyboard", "#3b82f6"),
-        ("Clicks", "#4caf50"),
-        ("Movement", "#ef4444"),
-        ("Scroll", "#eab308"),
-    ];
+    let y = |i: usize, metric: ActivityMetric| chart_y(samples[i].1[metric], peaks[metric]);
 
     rsx! {
         Stylesheet { href: asset!("/assets/activity.css") }
@@ -87,36 +128,22 @@ pub fn HomeView() -> Element {
                 span { class: "activity-number", "{time}" }
             }
             div { class: "activity-metrics",
-                div {
-                    span { class: "activity-label",
-                        Keyboard { size: 16 }
-                        "Keystrokes"
+                for metric in ActivityMetric::ALL {
+                    div {
+                        span { class: "activity-label",
+                            {metric.icon()}
+                            "{metric.label()}"
+                        }
+                        p { class: "activity-total",
+                            "{totals[metric]}"
+                            if metric.unit() == "px" {
+                                " px"
+                            }
+                        }
                     }
-                    p { class: "activity-total", "{totals[0]}" }
-                }
-                div {
-                    span { class: "activity-label",
-                        MousePointerClick { size: 16 }
-                        "Mouse clicks"
-                    }
-                    p { class: "activity-total", "{totals[1]}" }
-                }
-                div {
-                    span { class: "activity-label",
-                        MousePointer2 { size: 16 }
-                        "Mouse distance"
-                    }
-                    p { class: "activity-total", "{totals[2]} px" }
-                }
-                div {
-                    span { class: "activity-label",
-                        Mouse { size: 16 }
-                        "Scroll distance"
-                    }
-                    p { class: "activity-total", "{totals[3]} px" }
                 }
             }
-            if !script.running() && (elapsed > 0 || totals != [0; 4]) {
+            if !script.running() && (elapsed > 0 || totals != Counts::default()) {
                 div { class: "activity-chart-heading",
                     h3 { "Activity timeline" }
                 }
@@ -126,7 +153,7 @@ pub fn HomeView() -> Element {
                     aria_label: "Activity for the entire last run, in non-overlapping intervals",
                     div { class: "activity-y-axis",
                         for tick in (0..=4).rev() {
-                            span { "{tick * step}" }
+                            span { "{tick * 25}%" }
                         }
                     }
                     div {
@@ -145,57 +172,55 @@ pub fn HomeView() -> Element {
                                     class: "activity-grid-line",
                                 }
                             }
-                            for (index, (name, color)) in series.iter().enumerate() {
-                                if visible()[index] {
+                            for metric in ActivityMetric::ALL {
+                                if !hidden()[metric] {
                                     polyline {
                                         points: samples
                                             .iter()
                                             .enumerate()
-                                            .map(|(i, (_, counts))| {
-                                                format!("{},{}", x(i), 200.0 - counts[index] as f64 / ceiling as f64 * 200.0)
-                                            })
+                                            .map(|(i, _)| { format!("{},{}", x(i), y(i, metric)) })
                                             .collect::<Vec<_>>()
                                             .join(" "),
                                         fill: "none",
-                                        stroke: "{color}",
+                                        stroke: "{metric.color()}",
                                         stroke_width: "2",
                                         vector_effect: "non-scaling-stroke",
                                     }
                                     for (i, (_, counts)) in samples.iter().enumerate() {
                                         circle {
                                             cx: "{x(i)}",
-                                            cy: "{200.0 - counts[index] as f64 / ceiling as f64 * 200.0}",
-                                            r: if hovered() == Some((i, index)) { "5" } else { "3" },
-                                            fill: "{color}",
+                                            cy: "{y(i, metric)}",
+                                            r: if hovered() == Some((i, metric)) { "5" } else { "3" },
+                                            fill: "{metric.color()}",
                                             class: "activity-point",
                                             tabindex: "0",
-                                            "aria-label": "{name}: {counts[index]} {units[index]}",
-                                            onmouseenter: move |_| hovered.set(Some((i, index))),
+                                            "aria-label": "{metric.name()}: {counts[metric]} {metric.unit()}",
+                                            onmouseenter: move |_| hovered.set(Some((i, metric))),
                                             onmouseleave: move |_| hovered.set(None),
-                                            onfocus: move |_| hovered.set(Some((i, index))),
+                                            onfocus: move |_| hovered.set(Some((i, metric))),
                                             onblur: move |_| hovered.set(None),
-                                            onclick: move |_| hovered.set(Some((i, index))),
+                                            onclick: move |_| hovered.set(Some((i, metric))),
                                         }
                                     }
                                 }
                             }
                         }
-                        if let Some((i, index)) = hovered()
-                            .filter(|(i, index)| *i < samples.len() && shown[*index])
+                        if let Some((i, metric)) = hovered()
+                            .filter(|(i, metric)| *i < samples.len() && !hidden()[*metric])
                         {
                             div {
                                 class: "activity-tooltip",
                                 role: "status",
-                                style: point_tooltip_style(x(i), samples[i].1[index], ceiling),
+                                style: point_tooltip_style(x(i), y(i, metric)),
                                 strong {
                                     "{clock_time(i as f64 * interval_seconds)}–{clock_time(samples[i].0)}"
                                 }
                                 div { class: "activity-tooltip-row",
                                     span {
-                                        i { style: "background: {series[index].1}" }
-                                        "{series[index].0}"
+                                        i { style: "background: {metric.color()}" }
+                                        "{metric.name()}"
                                     }
-                                    b { "{samples[i].1[index]} {units[index]}" }
+                                    b { "{samples[i].1[metric]} {metric.unit()}" }
                                 }
                             }
                         }
@@ -209,26 +234,26 @@ pub fn HomeView() -> Element {
 
                     }
                 }
-                p { class: "activity-chart-help", "Hover over a point for details." }
+                p { class: "activity-chart-help",
+                    "100% is each line’s peak. Hover over a point for details."
+                }
                 div { class: "activity-legend",
-                    for (index, (name, color)) in series.iter().enumerate() {
+                    for metric in ActivityMetric::ALL {
                         button {
                             r#type: "button",
-                            aria_pressed: visible()[index],
-                            title: if visible()[index] { format!("Hide {name}") } else { format!("Show {name}") },
+                            aria_pressed: !hidden()[metric],
+                            title: if !hidden()[metric] { format!("Hide {}", metric.name()) } else { format!("Show {}", metric.name()) },
                             onclick: move |_| {
-                                let shown = visible()[index];
-                                visible.write()[index] = !shown;
+                                let shown = !hidden()[metric];
+                                hidden.write()[metric] = shown;
                                 hovered.set(None);
                             },
-                            i { style: "background: {color}" }
-                            "{name}"
+                            i { style: "background: {metric.color()}" }
+                            "{metric.name()}"
                         }
                     }
                 }
-                p { class: "activity-chart-help",
-                    "Click a name to show or hide its line. The scale adjusts to visible lines."
-                }
+                p { class: "activity-chart-help", "Click a name to show or hide its line." }
             }
         }
     }
@@ -248,9 +273,9 @@ fn format_system_time(
     )
 }
 
-fn point_tooltip_style(x: f64, value: u64, ceiling: u64) -> String {
+fn point_tooltip_style(x: f64, chart_y: f64) -> String {
     let left = (x + 5.0) / 510.0 * 100.0;
-    let y = (205.0 - value as f64 / ceiling as f64 * 200.0) / 210.0 * 240.0;
+    let y = (5.0 + chart_y) / 210.0 * 240.0;
     let top = if y > 95.0 { y - 82.0 } else { y + 14.0 };
     format!(
         "left: clamp(8px, calc({left}% - 90px), calc(100% - 188px)); right: auto; top: {top}px;"
@@ -277,6 +302,30 @@ fn label_style(index: usize, len: usize) -> String {
 mod tests {
     use super::*;
     use chrono::TimeZone;
+
+    #[test]
+    fn scales_each_metric_to_its_own_peak_and_handles_idle_lines() {
+        use crate::client::activity::Activity;
+        use crate::monkey::model::{Button, Coordinate, Direction, Token};
+        use ActivityMetric::{Clicks, Keyboard, Movement};
+
+        let mut activity = Activity::default();
+        for second in [1, 11, 12] {
+            activity.record(second, &Token::Button(Button::Left, Direction::Click));
+        }
+        activity.record(1, &Token::MoveMouse(2000, 0, Coordinate::Rel));
+        activity.record(11, &Token::MoveMouse(1000, 0, Coordinate::Rel));
+        let timeline = activity.timeline(60);
+        let peaks = timeline.peaks();
+        let first = timeline.samples[0].1;
+        assert_eq!(chart_y(first[Clicks], peaks[Clicks]), 100.0);
+        assert_eq!(chart_y(first[Movement], peaks[Movement]), 0.0);
+        assert_eq!(chart_y(first[Keyboard], peaks[Keyboard]), 200.0);
+        assert_eq!(
+            chart_y(timeline.samples[1].1[Movement], peaks[Movement]),
+            100.0
+        );
+    }
 
     #[test]
     fn displays_local_clock_time_across_midnight() {

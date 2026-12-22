@@ -2,7 +2,37 @@ use std::collections::BTreeMap;
 
 use crate::monkey::model::{Coordinate, Direction, Token};
 
-pub type Counts = [u64; 4];
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ActivityMetric {
+    Keyboard,
+    Clicks,
+    Movement,
+    Scroll,
+}
+
+impl ActivityMetric {
+    pub const ALL: [Self; 4] = [Self::Keyboard, Self::Clicks, Self::Movement, Self::Scroll];
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct Metrics<T>([T; ActivityMetric::ALL.len()]);
+
+impl<T> std::ops::Index<ActivityMetric> for Metrics<T> {
+    type Output = T;
+
+    fn index(&self, metric: ActivityMetric) -> &T {
+        &self.0[metric as usize]
+    }
+}
+
+impl<T> std::ops::IndexMut<ActivityMetric> for Metrics<T> {
+    fn index_mut(&mut self, metric: ActivityMetric) -> &mut T {
+        &mut self.0[metric as usize]
+    }
+}
+
+pub type Counts = Metrics<u64>;
+
 const MAX_INTERVALS: u64 = 6;
 const SCROLL_PIXELS_PER_UNIT: u64 = 30;
 
@@ -20,6 +50,18 @@ pub struct Timeline {
     pub samples: Vec<(f64, Counts)>,
 }
 
+impl Timeline {
+    pub fn peaks(&self) -> Counts {
+        let mut peaks = Counts::default();
+        for (_, counts) in &self.samples {
+            for metric in ActivityMetric::ALL {
+                peaks[metric] = peaks[metric].max(counts[metric]);
+            }
+        }
+        peaks
+    }
+}
+
 impl Activity {
     pub fn with_cursor((x, y): (i32, i32)) -> Self {
         Self {
@@ -29,11 +71,11 @@ impl Activity {
     }
 
     pub fn record(&mut self, second: u64, token: &Token) {
-        let (index, amount) = match token {
+        let (metric, amount) = match token {
             Token::Key(_, Direction::Press | Direction::Click)
-            | Token::Raw(_, Direction::Press | Direction::Click) => (0, 1),
-            Token::Text(text) => (0, text.chars().count() as u64),
-            Token::Button(_, Direction::Press | Direction::Click) => (1, 1),
+            | Token::Raw(_, Direction::Press | Direction::Click) => (ActivityMetric::Keyboard, 1),
+            Token::Text(text) => (ActivityMetric::Keyboard, text.chars().count() as u64),
+            Token::Button(_, Direction::Press | Direction::Click) => (ActivityMetric::Clicks, 1),
             Token::MoveMouse(x, y, coordinate) => {
                 let (x, y) = (f64::from(*x), f64::from(*y));
                 let distance = match coordinate {
@@ -50,19 +92,23 @@ impl Activity {
                     }
                 };
                 self.distance += distance;
-                (2, self.distance.round() as u64 - self.totals[2])
+                (
+                    ActivityMetric::Movement,
+                    self.distance.round() as u64 - self.totals[ActivityMetric::Movement],
+                )
             }
-            Token::Scroll(amount, _) => {
-                (3, u64::from(amount.unsigned_abs()) * SCROLL_PIXELS_PER_UNIT)
-            }
+            Token::Scroll(amount, _) => (
+                ActivityMetric::Scroll,
+                u64::from(amount.unsigned_abs()) * SCROLL_PIXELS_PER_UNIT,
+            ),
             _ => return,
         };
         if amount == 0 {
             return;
         }
-        self.totals[index] += amount;
+        self.totals[metric] += amount;
         self.last_event_second = self.last_event_second.max(second);
-        self.seconds.entry(second).or_default()[index] += amount;
+        self.seconds.entry(second).or_default()[metric] += amount;
     }
 
     pub fn timeline(&self, elapsed: u64) -> Timeline {
@@ -70,7 +116,7 @@ impl Activity {
         let count = end.clamp(1, MAX_INTERVALS);
         let interval_seconds = end as f64 / count as f64;
         let mut samples: Vec<_> = (1..=count)
-            .map(|index| (index as f64 * interval_seconds, [0; 4]))
+            .map(|index| (index as f64 * interval_seconds, Counts::default()))
             .collect();
         for (second, counts) in &self.seconds {
             let index = if end == 0 {
@@ -78,8 +124,8 @@ impl Activity {
             } else {
                 ((*second as u128 * count as u128 / end as u128) as usize).min(samples.len() - 1)
             };
-            for (sum, value) in samples[index].1.iter_mut().zip(counts) {
-                *sum += value;
+            for metric in ActivityMetric::ALL {
+                samples[index].1[metric] += counts[metric];
             }
         }
         Timeline {
@@ -98,15 +144,18 @@ mod tests {
     fn includes_first_absolute_move_from_start_position() {
         let mut activity = Activity::with_cursor((100, 100));
         activity.record(0, &Token::MoveMouse(400, 500, Coordinate::Abs));
-        assert_eq!(activity.totals[2], 500);
-        assert_eq!(activity.timeline(1).samples[0].1[2], 500);
+        assert_eq!(activity.totals[ActivityMetric::Movement], 500);
+        assert_eq!(
+            activity.timeline(1).samples[0].1[ActivityMetric::Movement],
+            500
+        );
 
         activity.record(1, &Token::MoveMouse(403, 504, Coordinate::Abs));
-        assert_eq!(activity.totals[2], 505);
+        assert_eq!(activity.totals[ActivityMetric::Movement], 505);
 
         let mut next_run = Activity::with_cursor((403, 504));
         next_run.record(0, &Token::MoveMouse(400, 500, Coordinate::Abs));
-        assert_eq!(next_run.totals[2], 5);
+        assert_eq!(next_run.totals[ActivityMetric::Movement], 5);
     }
 
     #[test]
@@ -128,7 +177,10 @@ mod tests {
         ] {
             activity.record(0, &token);
         }
-        assert_eq!(activity.totals, [4, 1, 5, 90]);
+        assert_eq!(activity.totals[ActivityMetric::Keyboard], 4);
+        assert_eq!(activity.totals[ActivityMetric::Clicks], 1);
+        assert_eq!(activity.totals[ActivityMetric::Movement], 5);
+        assert_eq!(activity.totals[ActivityMetric::Scroll], 90);
         assert_eq!(activity.timeline(0).samples[0].1, activity.totals);
     }
 
@@ -140,10 +192,17 @@ mod tests {
         }
         let timeline = activity.timeline(60);
         assert_eq!(timeline.interval_seconds, 10.0);
-        assert_eq!(timeline.samples[0], (10.0, [0, 2, 0, 0]));
-        assert_eq!(timeline.samples[1], (20.0, [0, 1, 0, 0]));
-        assert_eq!(timeline.samples[5], (60.0, [0, 2, 0, 0]));
-        assert_eq!(timeline.samples.iter().map(|(_, c)| c[1]).sum::<u64>(), 5);
+        assert_eq!(timeline.samples[0].1[ActivityMetric::Clicks], 2);
+        assert_eq!(timeline.samples[1].1[ActivityMetric::Clicks], 1);
+        assert_eq!(timeline.samples[5].1[ActivityMetric::Clicks], 2);
+        assert_eq!(
+            timeline
+                .samples
+                .iter()
+                .map(|(_, c)| c[ActivityMetric::Clicks])
+                .sum::<u64>(),
+            5
+        );
     }
 
     #[test]
@@ -157,7 +216,14 @@ mod tests {
         for (index, (end, _)) in timeline.samples.iter().enumerate() {
             assert!((*end - (index + 1) as f64 * 47.0 / 6.0).abs() < 1e-10);
         }
-        assert_eq!(timeline.samples.iter().map(|(_, c)| c[1]).sum::<u64>(), 48);
+        assert_eq!(
+            timeline
+                .samples
+                .iter()
+                .map(|(_, c)| c[ActivityMetric::Clicks])
+                .sum::<u64>(),
+            48
+        );
     }
 
     #[test]
@@ -170,7 +236,11 @@ mod tests {
         assert_eq!(timeline.samples.len(), 6);
         assert_eq!(activity.seconds.len(), 10_000);
         assert_eq!(
-            timeline.samples.iter().map(|(_, c)| c[3]).sum::<u64>(),
+            timeline
+                .samples
+                .iter()
+                .map(|(_, c)| c[ActivityMetric::Scroll])
+                .sum::<u64>(),
             300_000
         );
         assert_eq!(timeline.samples.last().unwrap().0, 9_999.0);
@@ -188,9 +258,9 @@ mod tests {
         ] {
             activity.record(0, &token);
         }
-        assert_eq!(activity.totals[2], 8);
+        assert_eq!(activity.totals[ActivityMetric::Movement], 8);
         let fresh = Activity::default();
-        assert_eq!(fresh.totals, [0; 4]);
-        assert_eq!(fresh.timeline(0).samples, vec![(0.0, [0; 4])]);
+        assert_eq!(fresh.totals, Counts::default());
+        assert_eq!(fresh.timeline(0).samples, vec![(0.0, Counts::default())]);
     }
 }
