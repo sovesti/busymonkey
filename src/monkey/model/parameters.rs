@@ -74,17 +74,23 @@ impl ScriptFactory {
     pub fn label(&self) -> String {
         (self.meta)().label
     }
+
+    pub fn description(&self) -> String {
+        (self.meta)().description
+    }
 }
 
 #[derive(Clone, Default, PartialEq)]
 pub struct ScriptMeta {
     pub label: String,
+    pub description: String,
 }
 
 impl ScriptMeta {
-    pub fn new(label: impl ToString) -> Self {
+    pub fn new(label: impl ToString, description: impl ToString) -> Self {
         Self {
             label: label.to_string(),
+            description: description.to_string(),
         }
     }
 }

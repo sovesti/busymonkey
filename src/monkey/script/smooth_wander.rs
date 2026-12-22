@@ -23,7 +23,7 @@ impl ScriptCfg for SmoothWanderCfg {
     fn script(&mut self) -> DynScript {
         Box::new(SmoothWanderScript::new(self.clone()))
     }
-    
+
     fn dyn_clone(&self) -> DynScriptCfg {
         Box::new(self.clone())
     }
@@ -149,7 +149,7 @@ fn smooth_wander(value: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
 
 inventory::submit! {
     ScriptFactory::new_meta("dummy",
-        || { ScriptMeta::new("Smooth mouse moving") }, || {
+        || { ScriptMeta::new("Smooth mouse moving", "Mindless mouse wandering in rectangular region") }, || {
         vec![
             Parameter::new(
                 "x",

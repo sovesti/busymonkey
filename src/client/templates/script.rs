@@ -32,7 +32,7 @@ impl RecordedScriptParameters {
 
 inventory::submit! {
     ScriptFactory::new_meta("recorded",
-        || { ScriptMeta::new("Recorded script") }, || {
+        || { ScriptMeta::new("Recorded script", "") }, || {
         vec![
             Parameter::new(
                 "delay",

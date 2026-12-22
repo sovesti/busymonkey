@@ -13,7 +13,6 @@ use crate::monkey::script::{ScriptCfg, ScriptCfgWrap};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Store)]
 pub struct AllRecordedScripts {
-    #[serde(with = "serialize_map")]
     tokens: HashMap<u64, RecordedScript>,
 }
 
@@ -44,31 +43,5 @@ impl<Lens> Store<AllRecordedScripts, Lens> {
 
     fn create(&mut self, script: RecordedScript) {
         self.tokens().insert(script.id(), script);
-    }
-}
-
-mod serialize_map {
-    use serde::{Deserialize, Deserializer, Serialize, Serializer};
-    use std::{collections::HashMap, iter::FromIterator};
-
-    use crate::monkey::record::script::RecordedScript;
-
-    pub fn serialize<'a, S: Serializer>(
-        target: &HashMap<u64, RecordedScript>,
-        ser: S,
-    ) -> Result<S::Ok, S::Error> {
-        let mut container = target.into_iter().collect::<Vec<_>>();
-        container.sort_by_key(|(id, _)| **id);
-        Serialize::serialize(&container, ser)
-    }
-
-    pub fn deserialize<'de, D: Deserializer<'de>>(
-        des: D,
-    ) -> Result<HashMap<u64, RecordedScript>, D::Error> {
-        let container: Vec<_> = Deserialize::deserialize(des)?;
-        Ok(container
-            .into_iter()
-            .map(|s: RecordedScript| (s.id(), s))
-            .collect())
     }
 }

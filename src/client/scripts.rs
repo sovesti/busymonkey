@@ -40,7 +40,7 @@ pub struct ScriptStartHandle {
 impl ScriptStartHandle {
     pub fn new() -> Self {
         let denied = Signal::new(false);
-        let available = use_resource(available_scripts);
+        let available = use_resource(all_available_scripts);
         Self {
             restart: use_start_script(denied, available),
             started: Signal::new(None),

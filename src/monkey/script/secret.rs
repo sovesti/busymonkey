@@ -32,7 +32,7 @@ fn secret(value: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
 inventory::submit! {
     ScriptFactory::new_meta(
         "secret",
-        || { ScriptMeta::new("Secret script") },
+        || { ScriptMeta::new("Secret script", "Some cool secret mouse movements") },
         || { vec![] },
         secret
     )

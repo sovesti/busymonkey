@@ -1,12 +1,15 @@
 use std::collections::HashMap;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide;
+use dioxus_icons::lucide::{self, Book};
 
 use super::persistence::{use_save_settings, use_settings};
 use super::registry::ScriptSettingsRegistry;
 use super::{duration, float};
-use crate::client::components::{Button, ButtonVariant, Select, SelectOption, Skeleton};
+use crate::client::components::{
+    Button, ButtonVariant, Item, ItemContent, ItemDescription, ItemMedia, ItemMediaVariant,
+    ItemSize, ItemTitle, ItemVariant, Select, SelectOption, Skeleton,
+};
 use crate::client::scripts::ScriptStartHandle;
 use crate::client::settings::persistence::use_save_settings_silent;
 use crate::client::settings::registry::{
@@ -15,9 +18,10 @@ use crate::client::settings::registry::{
 use crate::client::settings::shortcut::registry::{
     ShortcutAction, ShortcutsRegistry, ShortcutsRegistryStoreImplExt,
 };
-use crate::client::templates::persistence::AllRecordedScripts;
-use crate::client::templates::preview::RecordedScriptsPreview;
+use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreExt};
+use crate::client::templates::preview::{NewScriptView, RecordedScriptPreview};
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
+use crate::monkey::record::script::RecordedScript;
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
@@ -27,12 +31,9 @@ pub fn ScriptSettingsView() -> Element {
     );
     let registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
-        div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-4",
+        div { class: "flex flex-row min-h-0 bg-inherit justify-start gap-8",
             ScriptSelection { registry }
             SettingsForm { key: "{registry.chosen()}", save, registry }
-            if registry.chosen().read().eq("recorded") {
-                RecordedScriptsPreview {}
-            }
         }
     }
 }
@@ -70,15 +71,39 @@ fn ScriptSelectionControl(
         .available_scripts()
         .suspend()?()?;
     rsx! {
-        Select {
-            value: Some(chosen.into()),
-            disabled: !available.contains(&registry.chosen()()),
-            on_value_change: move |value: Option<String>| {
-                if let Some(value) = value {
-                    registry.choose(value);
-                }
-            },
-            {iter_factories(&available)}
+        p { class: "text-subtext0 font-semibold", "Builtin scripts" }
+        {iter_factories(&available)}
+        p { class: "text-subtext0 font-semibold", "Recorded scripts" }
+        RecordedScriptsPreview { available: available.contains(&("recorded".to_owned())) }
+    }
+}
+
+#[component]
+fn RecordedScriptsPreview(available: bool) -> Element {
+    let mut stored = use_settings::<AllRecordedScripts>();
+    let mut focused = use_signal(|| None::<u64>);
+    rsx! {
+        if let Some(id) = focused() && let Some(script) = stored.tokens().get(id) {
+            RecordedScriptPreview { script, focused }
+        } else {
+            for script in stored.tokens().values() {
+                RecordedScriptSelectOption { script, available, focused }
+            }
+            NewScriptView {}
+        }
+    }
+}
+
+#[component]
+fn RecordedScriptSelectOption(script: Store<RecordedScript>, available: bool, focused: Signal<Option<u64>>) -> Element {
+    let name = script.read().id();
+    let label = script.read().name().to_owned();
+    rsx! {
+        FactorySelectOption {
+            name,
+            label,
+            available,
+            onclick: move |_| focused.set(Some(name)),
         }
     }
 }
@@ -96,13 +121,13 @@ fn use_labels() -> ReadSignal<HashMap<String, String>> {
 fn iter_factories(available: &[String]) -> impl Iterator<Item = Result<VNode, RenderError>> {
     inventory::iter::<ScriptFactory>
         .into_iter()
-        .enumerate()
-        .map(move |(i, factory)| {
+        .filter(|f| !f.has_key("recorded"))
+        .map(move |factory| {
             rsx! {
                 FactorySelectOption {
-                    i,
                     name: factory.key(),
                     label: factory.label(),
+                    description: factory.description(),
                     available: available.contains(&factory.key()),
                 }
             }
@@ -110,16 +135,38 @@ fn iter_factories(available: &[String]) -> impl Iterator<Item = Result<VNode, Re
 }
 
 #[component]
-fn FactorySelectOption(i: usize, name: String, label: String, available: bool) -> Element {
+fn FactorySelectOption(
+    name: String,
+    label: String,
+    description: Option<String>,
+    available: bool,
+    icon: Option<Element>,
+    onclick: Option<Callback<()>>
+) -> Element {
+    let mut registry = use_settings::<ScriptSettingsRegistry>();
     rsx! {
-        SelectOption::<String> {
-            index: i,
-            value: name,
-            text_value: label.clone(),
-            disabled: !available,
-            {label}
+        Item {
+            variant: if available { ItemVariant::Clickable } else { ItemVariant::Muted },
+            size: ItemSize::Sm,
+            onclick: move |_| {
+                registry.choose(name.clone());
+                if let Some(onclick) = onclick {
+                    onclick.call(());
+                }
+            },
+            ItemMedia { variant: ItemMediaVariant::Icon,
+                Book { class: "text-overlay1" }
+            }
+            ItemContent {
+                ItemTitle { {label} }
+                if let Some(description) = description {
+                    ItemDescription { {description} }
+                }
+            }
             if !available {
-                lucide::Lock { size: "1rem" }
+                ItemMedia { variant: ItemMediaVariant::Icon,
+                    lucide::Lock { size: "1rem" }
+                }
             }
         }
     }

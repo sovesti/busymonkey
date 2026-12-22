@@ -5,42 +5,42 @@ pub(crate) mod script;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Keyboard, Mouse, MousePointer2, MousePointerClick, Play};
 
-use crate::client::components::{Button, ButtonVariant};
+use crate::client::components::{Button, ButtonSize, ButtonVariant};
 use crate::client::settings::persistence::{
     use_save_settings, use_save_settings_silent, use_settings,
 };
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreImplExt};
 use crate::monkey::model::{TimedToken, Token};
-use crate::monkey::record::running::{RunningScriptRecording, RunningScriptRecordingStoreExt, RunningScriptRecordingStoreImplExt};
+use crate::monkey::record::running::RunningScriptRecording;
+use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::LinearStoreExt;
 use crate::monkey::record::storage::profiling::ProfileStoreExt;
 use crate::monkey::record::storage::stoppable::StoppableStoreExt;
 use crate::monkey::record::storage::truncate::TruncateMovesStoreExt;
 use crate::monkey::record::use_recording;
 
-type Recording = Store<RunningScriptRecording>;
-
-fn use_recording_provider() -> RecordingContext {
+#[component]
+pub fn RecordingContextProvider(children: Element) -> Element {
     let stopped = use_signal(|| true);
     let name = use_signal(String::new);
-    let recorded = use_settings::<AllRecordedScripts>();
-    let profile = use_settings::<PersistentProfile>();
-    let saves = (
-        use_save_settings::<AllRecordedScripts>(),
-        use_save_settings_silent::<PersistentProfile>(),
-    );
     let ctx = RecordingContext {
         stopped,
-        recorded,
-        profile,
-        saves,
-        storage: None,
+        started: use_signal(|| false),
+        recorded: use_settings(),
+        profile: use_settings(),
+        saves: (
+            use_save_settings::<AllRecordedScripts>(),
+            use_save_settings_silent::<PersistentProfile>(),
+        ),
+        storage: RunningScriptRecording::new(name, stopped.into()),
         name,
-        future: None,
+        action: use_recording(),
     };
     use_context_provider(move || ctx);
-    ctx
+    rsx! {
+        {children}
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -48,19 +48,18 @@ struct RecordingContext {
     recorded: Store<AllRecordedScripts>,
     profile: Store<PersistentProfile>,
     saves: (Action<(), ()>, Action<(), ()>),
-    storage: Option<Recording>,
+    storage: RunningScriptRecording,
     stopped: Signal<bool>,
+    started: Signal<bool>,
     name: Signal<String>,
-    future: Option<UseFuture>,
+    action: Action<(RunningScriptRecording,), ()>,
 }
 
 impl RecordingContext {
     fn start(mut self) {
         self.stopped.set(false);
-        let storage =
-            use_store(move || RunningScriptRecording::new((self.name)(), self.stopped.into()));
-        self.storage = Some(storage);
-        self.future = Some(use_recording(storage));
+        self.started.set(true);
+        self.action.call(self.storage);
     }
 
     fn stop(mut self) {
@@ -69,44 +68,28 @@ impl RecordingContext {
 
     fn reset(mut self) {
         self.stop();
-        self.storage = None;
-        if let Some(mut future) = self.future {
-            future.cancel();
-            self.future = None;
-        }
+        self.started.set(false);
+        self.storage.reset();
+        self.action.cancel();
+        self.name.set("".to_owned());
     }
 
     fn save(mut self) {
-        if let Some(storage) = self.storage {
-            self.recorded.create(storage.finish());
-            self.profile.record(&storage.profile());
-            self.saves.0.call();
-            self.saves.1.call();
-            self.storage = None;
-        }
-    }
-
-    fn tokens(self) -> Option<Store<Vec<TimedToken>>> {
-        Some(
-            self.storage?
-                .storage()
-                .delegate()
-                .delegate()
-                .delegate()
-                .all()
-                .into(),
-        )
+        self.recorded.create(self.storage.finish());
+        self.profile.record(&self.storage.profile());
+        self.saves.0.call();
+        self.saves.1.call();
     }
 }
 
 #[component]
 pub fn TemplatesView() -> Element {
-    let mut ctx = use_recording_provider();
+    let mut ctx: RecordingContext = use_context();
     rsx! {
-        if (ctx.stopped)() {
-            ReadyToRecord {}
-        } else {
+        if (ctx.started)() {
             OngoingRecording {}
+        } else {
+            ReadyToRecord {}
         }
     }
 }
@@ -115,23 +98,36 @@ pub fn TemplatesView() -> Element {
 fn ReadyToRecord() -> Element {
     let mut ctx: RecordingContext = use_context();
     rsx! {
-        div { class: "flex flex-col min-h-0 items-center m-1",
+        div { class: "flex flex-col rounded-xl self-center w-196 h-112 min-h-0 items-center p-4 m-1 gap-6 text-lg bg-mantle shadow-md text-md",
             p { "Here you can record a new script." }
-            p { "Choose a name for it, then click big button and start doing something business-like." }
-            p { "When you are done, go back here and click \"Stop\"." }
+            p {
+                span { "Choose a name for it, then click big button and start doing something " }
+                span { class: "italic", "business-like" }
+                span { "." }
+            }
+            p {
+                span { "When you are done, go back here and click " }
+                span { class: "outline-1 outline-overlay1 rounded-lg p-1 pl-3 pr-3 m-2 font-medium shadow-md",
+                    "Stop"
+                }
+                span { "." }
+            }
             input {
-                class: "",
+                class: "p-2 outline-1 outline-overlay1 rounded-md focus:outline-2",
                 r#type: "text",
-                placeholder: "E.g. \"Browse tasks\"",
+                placeholder: "E.g. Browse tasks",
                 initial_value: "",
+                value: (ctx.name)(),
                 required: true,
-                value: ctx.name,
+                oninput: move |evt| ctx.name.set(evt.value()),
             }
             Button {
-                variant: ButtonVariant::Round,
+                variant: ButtonVariant::Solid,
+                size: ButtonSize::Big,
+                class: "flex shrink-0 grow-0",
                 disabled: ctx.name.read().is_empty(),
                 onclick: move |_| ctx.start(),
-                Play {}
+                Play { size: 36 }
             }
         }
     }
@@ -161,9 +157,7 @@ fn OngoingRecording() -> Element {
                     "Save"
                 }
             }
-            if let Some(store) = ctx.tokens() {
-                TokensTable { store }
-            }
+            TokensTable { store: ctx.storage.tokens() }
         }
     }
 }

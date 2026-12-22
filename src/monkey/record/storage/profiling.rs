@@ -12,10 +12,14 @@ use super::trajectory::{TimedPosition, Trajectories};
 pub struct Profile<S> {
     delegate: S,
     positions: Vec<TimedPosition>,
-    rate: Option<Duration>,
 }
 
 impl<S: RecordingStorage> RecordingStorage for Profile<S> {
+    fn reset(&mut self) {
+        self.delegate.reset();
+        self.positions.clear();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         match token {
             Ok(next) => self.maybe_record_position(next),
@@ -35,7 +39,6 @@ impl<S: RecordingStorage> Profile<S> {
         Self {
             delegate,
             positions: vec![],
-            rate: None,
         }
     }
 

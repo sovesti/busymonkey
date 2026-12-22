@@ -11,44 +11,56 @@ use super::storage::{
 use crate::monkey::model::TimedToken;
 use crate::monkey::profile::CalculateUserProfile;
 
-#[derive(Store)]
+#[derive(Clone, Copy)]
 pub struct RunningScriptRecording {
-    name: String,
-    storage: Stoppable<Profile<TruncateMoves<Linear>>>,
+    name: Signal<String>,
+    storage: Store<Stoppable<Profile<TruncateMoves<Linear>>>>,
 }
 
 impl RunningScriptRecording {
-    pub fn new(name: String, stopped: ReadSignal<bool>) -> Self {
+    pub fn new(name: Signal<String>, stopped: ReadSignal<bool>) -> Self {
         Self {
             name,
-            storage: Stoppable::new(Profile::new(TruncateMoves::new(Linear::new())), stopped),
+            storage: Store::new(Stoppable::new(
+                Profile::new(TruncateMoves::new(Linear::new())),
+                stopped,
+            )),
         }
     }
-}
 
-#[store(pub)]
-impl<Lens> Store<RunningScriptRecording, Lens> {
-    fn finish(&self) -> RecordedScript {
+    pub fn finish(&self) -> RecordedScript {
         RecordedScript::new(
-            self.name()(),
-            self.storage().delegate().delegate().delegate().all()()
+            (self.name)(),
+            self.storage.delegate().delegate().delegate().all()()
                 .into_iter()
                 .map(|t| t.token().clone())
                 .collect(),
         )
     }
 
-    fn profile(&self) -> impl CalculateUserProfile {
-        self.storage().delegate()()
+    pub fn profile(&self) -> impl CalculateUserProfile {
+        self.storage.delegate()()
+    }
+
+    pub fn tokens(self) -> Store<Vec<TimedToken>> {
+        self.storage.delegate().delegate().delegate().all().into()
     }
 }
 
 impl RecordingStorage for RunningScriptRecording {
+    fn reset(&mut self) {
+        self.storage.write().reset();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
-        self.storage.add(token);
+        self.storage.write().add(token);
     }
 
     fn active(&self) -> bool {
-        self.storage.active()
+        self.storage.read().active()
+    }
+
+    fn finish(&mut self) {
+        self.storage.write().finish();
     }
 }

@@ -150,6 +150,10 @@ impl<S> FakeStorage<S> {
 }
 
 impl<S: RecordingStorage> RecordingStorage for FakeStorage<S> {
+    fn reset(&mut self) {
+        self.lock().reset();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         self.lock().add(token);
     }
