@@ -1,7 +1,7 @@
 use crate::monkey::{Instant, model::Token, profile::MonkeyProfile};
 
 mod command;
-mod composite;
+pub(crate) mod composite;
 #[cfg(feature = "desktop")]
 pub(crate) mod jitter;
 #[cfg(feature = "desktop")]

@@ -2,7 +2,9 @@ use enigo::agent::Token;
 use tokio::time::Instant;
 
 use crate::monkey::script::{
-    TokenProto, command::{Command, Script}, user::{
+    TokenProto,
+    command::{Command, Script},
+    user::{
         CommandIntoProto, UserState,
         init::{FromInit, Init},
         state::{TokenSource, UserTokenProto},

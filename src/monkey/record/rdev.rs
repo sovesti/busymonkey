@@ -17,8 +17,8 @@ use crate::monkey::record::{DynInputChannel, InputChannel};
 
 use super::DynTokenStream;
 
-pub fn provide_rdev() {
-    provide_context(RdevInputChannel::start() as DynInputChannel);
+pub fn use_rdev_provider() {
+    use_context_provider(|| RdevInputChannel::start() as DynInputChannel);
 }
 
 pub struct RdevInputChannel {

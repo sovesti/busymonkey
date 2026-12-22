@@ -9,13 +9,21 @@ function selectorFor(element) {
   return `${selectorFor(parent)} > ${element.localName}:nth-child(${index})`;
 }
 
-document.addEventListener("click", (event) => {
-  if (!event.isTrusted) return;
-  const button = event.target.closest(
-    'button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])'
-  );
-  if (button) chrome.runtime.sendMessage({ action: "click", selector: selectorFor(button) });
-}, true);
+document.addEventListener(
+  "click",
+  (event) => {
+    if (!event.isTrusted) return;
+    const button = event.target.closest(
+      'button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])',
+    );
+    if (button)
+      chrome.runtime.sendMessage({
+        action: "click",
+        selector: selectorFor(button),
+      });
+  },
+  true,
+);
 
 let pointer;
 function rememberPointer(event) {
@@ -29,7 +37,9 @@ function rememberPointer(event) {
 }
 document.addEventListener("pointermove", rememberPointer, true);
 document.addEventListener("pointerdown", rememberPointer, true);
-window.addEventListener("resize", () => { pointer = null; });
+window.addEventListener("resize", () => {
+  pointer = null;
+});
 
 function coordinates(selector, zoom) {
   const matches = document.querySelectorAll(selector);
@@ -39,7 +49,11 @@ function coordinates(selector, zoom) {
   const rect = element.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
-  if (!rect.width || !rect.height || !element.contains(document.elementFromPoint(x, y))) {
+  if (
+    !rect.width ||
+    !rect.height ||
+    !element.contains(document.elementFromPoint(x, y))
+  ) {
     return { error: "not_visible" };
   }
   if (!pointer) return { error: "pointer_required" };

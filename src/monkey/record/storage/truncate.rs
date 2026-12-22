@@ -10,6 +10,11 @@ pub struct TruncateMoves<S> {
 }
 
 impl<S: RecordingStorage> RecordingStorage for TruncateMoves<S> {
+    fn reset(&mut self) {
+        self.delegate.reset();
+        self.previous = None;
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         match token {
             Ok(next) => self.truncate_abs_move(next),

@@ -47,7 +47,10 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
 
 async function getCoordinates(selector) {
   try {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      lastFocusedWindow: true,
+    });
     const zoom = await chrome.tabs.getZoom(tab.id);
     return await chrome.tabs.sendMessage(tab.id, { selector, zoom });
   } catch {
@@ -68,7 +71,9 @@ function connect() {
     if (typeof selector !== "string") return;
     const result = await getCoordinates(selector);
     if (connection.readyState === WebSocket.OPEN) {
-      connection.send(JSON.stringify({ action: "coordinates", id, selector, ...result }));
+      connection.send(
+        JSON.stringify({ action: "coordinates", id, selector, ...result }),
+      );
     }
   };
   connection.onerror = () => connection.close();

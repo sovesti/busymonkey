@@ -3,7 +3,10 @@ use std::time::Duration;
 use anyhow::ensure;
 use rand::{RngExt, rngs::SmallRng};
 
-use crate::monkey::script::{Command, MicroCommand, command::{DynScript, DynScriptCfg, Script, ScriptCfg}};
+use crate::monkey::script::{
+    Command, MicroCommand,
+    command::{DynScript, DynScriptCfg, Script, ScriptCfg},
+};
 
 pub struct CompositeScriptCfg {
     cfgs: Vec<DynScriptCfg>,
@@ -12,31 +15,34 @@ pub struct CompositeScriptCfg {
 }
 
 impl CompositeScriptCfg {
-    pub fn new<T: IntoIterator<Item = DynScriptCfg>>(delay: Duration, iter: T) -> anyhow::Result<Self> {
+    pub fn new<T: IntoIterator<Item = DynScriptCfg>>(
+        delay: Duration,
+        iter: T,
+    ) -> anyhow::Result<Self> {
         let cfgs = iter.into_iter().collect::<Vec<_>>();
         ensure!(cfgs.len() > 0, "Cannot compose zero scripts");
-        Ok(Self { cfgs, delay, rng: rand::make_rng() })
+        Ok(Self {
+            cfgs,
+            delay,
+            rng: rand::make_rng(),
+        })
     }
 }
 
 impl Clone for CompositeScriptCfg {
     fn clone(&self) -> Self {
-        Self { 
+        Self {
             cfgs: self.cfgs.iter().map(|cfg| cfg.dyn_clone()).collect(),
             delay: self.delay.clone(),
-            rng: self.rng.clone()
+            rng: self.rng.clone(),
         }
     }
 }
 
 impl CompositeScriptCfg {
     fn next(&mut self) -> DynScript {
-        let ind = self.rng.random_range(..self.cfgs.len()); 
-        self
-            .cfgs
-            .get_mut(ind)
-            .expect("Range should fit")
-            .script()
+        let ind = self.rng.random_range(..self.cfgs.len());
+        self.cfgs.get_mut(ind).expect("Range should fit").script()
     }
 }
 
@@ -77,11 +83,11 @@ impl Iterator for CompositeScript {
                     println!("Script ended");
                     self.delay()
                 }
-            },
+            }
             None => {
                 println!("No script");
                 self.delay()
-            },
+            }
         })
     }
 }

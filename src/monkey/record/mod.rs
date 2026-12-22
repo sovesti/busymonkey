@@ -1,6 +1,7 @@
 mod keycodes;
 #[cfg(feature = "desktop")]
 pub(crate) mod rdev;
+pub(crate) mod running;
 pub(crate) mod script;
 pub(crate) mod storage;
 #[cfg(test)]
@@ -16,9 +17,9 @@ use tokio_stream::{Stream, StreamExt};
 use crate::monkey::model::TimedToken;
 use crate::monkey::record::storage::RecordingStorage;
 
-pub fn provide_input_channel() {
+pub fn use_input_channel_provider() {
     desktop! {
-        rdev::provide_rdev();
+        rdev::use_rdev_provider();
     }
 }
 
@@ -33,12 +34,15 @@ pub trait InputChannel {
     fn subscribe(&self) -> DynTokenStream;
 }
 
-pub fn use_recording(storage: impl RecordingStorage + Clone) -> UseFuture {
+pub fn use_recording<R: RecordingStorage>() -> Action<(R,), ()> {
     let channel = use_input_channel();
-    use_future(move || record_channel(storage.clone(), channel.clone()))
+    use_action(move |storage| record_channel(storage, channel.clone()))
 }
 
-pub async fn record_channel(mut storage: impl RecordingStorage, channel: DynInputChannel) {
+pub async fn record_channel<R: RecordingStorage>(
+    mut storage: R,
+    channel: DynInputChannel,
+) -> anyhow::Result<()> {
     let mut subscription = channel.subscribe();
     while storage.active()
         && let Some(next) = subscription.next().await
@@ -46,4 +50,5 @@ pub async fn record_channel(mut storage: impl RecordingStorage, channel: DynInpu
         storage.add(next);
     }
     storage.finish();
+    Ok(())
 }

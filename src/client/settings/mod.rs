@@ -6,7 +6,7 @@ use shortcut::ShortuctSettingsView;
 
 use crate::client::components::{Skeleton, SkeletonCol, SkeletonRow};
 use crate::client::settings::profile::PersistentProfile;
-use crate::client::templates::persistence::PersistentRecordedScript;
+use crate::client::templates::persistence::AllRecordedScripts;
 
 pub(crate) mod duration;
 pub(crate) mod float;
@@ -55,7 +55,7 @@ fn SkeletonView() -> Element {
 fn SettingsProviderInner(children: Element) -> Element {
     let settings = use_resource(ScriptSettingsRegistry::load_or_default).suspend()?();
     use_context_provider(|| settings);
-    let settings = use_resource(PersistentRecordedScript::load_or_default).suspend()?();
+    let settings = use_resource(AllRecordedScripts::load_or_default).suspend()?();
     use_context_provider(|| settings);
     let settings = use_resource(PersistentProfile::load_or_default).suspend()?();
     use_context_provider(|| settings);

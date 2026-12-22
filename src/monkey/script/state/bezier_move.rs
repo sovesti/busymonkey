@@ -113,7 +113,8 @@ impl BezierApprox {
         let n = (self.lens.len() - 1) as f32;
         let i = ((t * n).floor() as usize).clamp(0, self.lens.len() - 2);
         let a = t * n - i as f32;
-        self.curve.at(self.lens[i] * (1.0 - a) + self.lens[i + 1] * a)
+        self.curve
+            .at(self.lens[i] * (1.0 - a) + self.lens[i + 1] * a)
     }
 
     pub fn total(&self) -> f32 {

@@ -10,12 +10,16 @@ pub struct Stoppable<S> {
 }
 
 impl<S: RecordingStorage> RecordingStorage for Stoppable<S> {
+    fn reset(&mut self) {
+        self.delegate.reset();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         self.delegate.add(token)
     }
 
     fn active(&self) -> bool {
-        *self.stopped.read()
+        !(self.stopped)()
     }
 }
 

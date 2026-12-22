@@ -12,7 +12,7 @@ mod smooth_move;
 mod test;
 
 pub use idle::idle;
+pub use lognormal::smooth_move;
 pub use micro_cmd::MicroCmd;
 pub use micro_cmd_iter::micro_cmd_iter;
 pub use once::Once;
-pub use lognormal::smooth_move;

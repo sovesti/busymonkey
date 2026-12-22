@@ -18,15 +18,11 @@ pub enum ButtonVariant {
 impl ButtonVariant {
     pub fn class(&self) -> &'static str {
         match self {
-            ButtonVariant::Primary => {
-                "bg-surface0 text-text enabled:hover:bg-surface1 enabled:hover:shadow-md"
-            }
+            ButtonVariant::Primary => "bg-surface0 text-text enabled:hover:bg-surface1",
             ButtonVariant::Solid => {
-                "bg-peach2 text-base enabled:hover:bg-peach1 enabled:hover:text-mantle disabled:bg-crust disabled:text-overlay0 enabled:hover:shadow-md"
+                "bg-peach2 text-base enabled:hover:bg-peach1 enabled:hover:text-mantle disabled:bg-crust disabled:text-overlay0"
             }
-            ButtonVariant::Ghost => {
-                "bg-mantle text-text enabled:hover:bg-crust disabled:bg-crust enabled:hover:shadow-md"
-            }
+            ButtonVariant::Ghost => "bg-mantle text-text enabled:hover:bg-crust disabled:bg-crust",
             ButtonVariant::Transparent => "bg-mantle text-text",
         }
     }
@@ -38,13 +34,15 @@ pub enum ButtonSize {
     #[default]
     Default,
     Icon,
+    Big,
 }
 
 impl ButtonSize {
     pub fn class(&self) -> &'static str {
         match self {
-            ButtonSize::Default => "default",
-            ButtonSize::Icon => "icon",
+            ButtonSize::Default => "rounded-lg p-4 h-[2.5rem]",
+            ButtonSize::Icon => "rounded-lg p-[0.5rem] size-[2.5rem]",
+            ButtonSize::Big => "rounded-full h-32 w-32 shadow-md",
         }
     }
 }
@@ -82,10 +80,10 @@ pub fn Button(
 ) -> Element {
     let base = attributes!(button {
         class: Styles::dx_button,
-        class: "items-center",
+        class: "items-center disabled:pointer-events-none",
         class: alignment.class(),
         class: variant.class(),
-        "data-size": size.class(),
+        class: size.class(),
     });
     let merged = merge_attributes(vec![base, attributes]);
 
