@@ -10,8 +10,8 @@ use tokio_stream::StreamExt;
 use tokio_stream::wrappers::BroadcastStream;
 
 use crate::monkey::model::{Button, Key, TimedToken, Token};
-use crate::monkey::record::keycodes::rdev_to_monkey;
 use crate::monkey::record::InputChannel;
+use crate::monkey::record::keycodes::rdev_to_monkey;
 
 use super::DynTokenStream;
 
