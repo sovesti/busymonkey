@@ -33,3 +33,19 @@ python3 tools/typing_plots/plot.py
 
 Интервалы длиннее 5 с считаются перерывом и не учитываются, Backspace,
 стрелки и шорткаты разрывают серию.
+
+## Сырые данные
+
+Данные картинки `docs/typing-plots/intervals.png` лежат в `docs/typing-plots/data/`:
+
+| Файл | Что внутри |
+|---|---|
+| `real.tsv` | запись печати: время в мкс (Unix), событие rdev в JSON (`Key`/`Button`, `Press`/`Release`) |
+| `intervals.csv` | `source` (`real`/`generated`), `transition` (`within`/`between`), `iki_ms`, `prev_ms` |
+| `profile.json` | профиль, подогнанный по `real.tsv` |
+
+Перерисовать без `cargo`:
+
+```sh
+python3 tools/typing_plots/plot.py --dir docs/typing-plots/data
+```
