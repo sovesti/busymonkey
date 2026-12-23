@@ -1,6 +1,8 @@
 use std::time::Duration;
 
-use crate::monkey::profile::{MonkeyProfile, UserProfile, lognormal::LogNormalProfile};
+use crate::monkey::profile::{
+    MonkeyProfile, UserProfile, lognormal::LogNormalProfile, typing::TypingProfile,
+};
 
 const TIME_TO_MAX_SPEED: Duration = Duration::from_millis(500);
 const REACTION_TIME_DEFAULT: Duration = Duration::from_millis(250);
@@ -15,6 +17,7 @@ pub struct UserCfg {
     pub reaction_time: Duration,
     pub poll_rate: Duration,
     pub lognorm: LogNormalProfile,
+    pub typing: TypingProfile,
     pub max_speed: f32, // mouse movement, px/s
     pub avg_speed: f32, // mouse movement, px/s
 }
@@ -25,6 +28,7 @@ impl UserCfg {
             reaction_time: REACTION_TIME_DEFAULT,
             poll_rate: profile.user_profile().rate,
             lognorm: profile.user_profile().lognorm,
+            typing: profile.user_profile().typing,
             max_speed: profile.user_profile().speed * 2f32,
             avg_speed: profile.user_profile().speed,
         }

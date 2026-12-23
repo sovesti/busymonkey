@@ -6,6 +6,7 @@ pub(crate) mod script;
 pub(crate) mod storage;
 #[cfg(test)]
 mod test;
+pub(crate) mod text;
 
 use std::pin::Pin;
 use std::sync::Arc;
