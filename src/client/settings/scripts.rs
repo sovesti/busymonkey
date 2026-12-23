@@ -23,7 +23,7 @@ use crate::client::settings::shortcut::registry::{
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreExt};
 use crate::client::templates::preview::{NewScriptView, RecordedScriptPreview};
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
-use crate::monkey::record::script::RecordedScript;
+use crate::monkey::record::script::RecordedScriptCfg;
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
@@ -118,7 +118,7 @@ fn RecordedScriptsPreview(available: bool) -> Element {
 
 #[component]
 fn RecordedScriptSelectOption(
-    script: Store<RecordedScript>,
+    script: Store<RecordedScriptCfg>,
     available: bool,
     focused: Signal<Option<u64>>,
 ) -> Element {
