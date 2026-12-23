@@ -11,7 +11,7 @@ use crate::client::settings::persistence::{
 };
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreImplExt};
-use crate::monkey::model::{TimedToken, Token};
+use crate::monkey::model::{RecordedToken, TimedToken, Token};
 use crate::monkey::record::running::RunningScriptRecording;
 use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::LinearStoreExt;
@@ -199,18 +199,19 @@ fn TokenRow(token: ReadSignal<TimedToken>) -> Element {
 }
 
 #[component]
-pub fn TokenIcon(token: ReadSignal<Token>) -> Element {
+pub fn TokenIcon(token: ReadSignal<RecordedToken>) -> Element {
+    use RecordedToken::{BrowserClick, Enigo};
     match token() {
-        Token::Key(_, _) => rsx! {
+        Enigo(Token::Key(_, _)) => rsx! {
             Keyboard { size: 24 }
         },
-        Token::Button(_, _) => rsx! {
+        Enigo(Token::Button(_, _)) | BrowserClick { .. } => rsx! {
             MousePointerClick { size: 24 }
         },
-        Token::MoveMouse(_, _, _) => rsx! {
+        Enigo(Token::MoveMouse(_, _, _)) => rsx! {
             MousePointer2 { size: 24 }
         },
-        Token::Scroll(_, _) => rsx! {
+        Enigo(Token::Scroll(_, _)) => rsx! {
             Mouse { size: 24 }
         },
         _ => rsx! {},

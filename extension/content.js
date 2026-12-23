@@ -12,14 +12,19 @@ function selectorFor(element) {
 document.addEventListener(
   "click",
   (event) => {
-    if (!event.isTrusted) return;
-    const button = event.target.closest(
+    if (!event.isTrusted || !event.detail) return;
+    var button = event.target.closest(
       'button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])',
     );
+    if (!button && event.target.tagName === "A") {
+      button = event.target;
+    }
     if (button)
       chrome.runtime.sendMessage({
         action: "click",
         selector: selectorFor(button),
+        timestamp: Math.round(performance.timeOrigin + event.timeStamp),
+        position: [Math.round(event.screenX), Math.round(event.screenY)],
       });
   },
   true,

@@ -5,20 +5,52 @@ use std::time::Duration;
 
 use chrono::{DateTime, Local};
 pub use enigo::{Axis, Button, Coordinate, Direction, Key, agent::Token};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum RecordedToken {
+    Enigo(Token),
+    BrowserClick { selector: String },
+}
+
+impl RecordedToken {
+    pub fn enigo(&self) -> Option<&Token> {
+        match self {
+            RecordedToken::Enigo(token) => Some(token),
+            RecordedToken::BrowserClick { .. } => None,
+        }
+    }
+}
+
+impl From<Token> for RecordedToken {
+    fn from(token: Token) -> Self {
+        Self::Enigo(token)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct TimedToken {
     timestamp: Duration,
-    token: Token,
+    token: RecordedToken,
+    pub(crate) click_position: Option<(i32, i32)>,
 }
 
 impl TimedToken {
-    pub fn new(timestamp: Duration, token: Token) -> Self {
-        Self { timestamp, token }
+    pub fn new(timestamp: Duration, token: impl Into<RecordedToken>) -> Self {
+        Self {
+            timestamp,
+            token: token.into(),
+            click_position: None,
+        }
     }
 
-    pub fn token(&self) -> &Token {
+    pub fn token(&self) -> &RecordedToken {
         &self.token
+    }
+
+    pub fn enigo(&self) -> Option<&Token> {
+        self.token().enigo()
     }
 
     pub fn timestamp(&self) -> Duration {
@@ -31,17 +63,21 @@ impl TimedToken {
     }
 
     pub fn is_zero_scroll(&self) -> bool {
-        matches!(self.token(), Token::Scroll(x, _) if *x == 0)
+        matches!(self.enigo(), Some(Token::Scroll(0, _)))
     }
 
     pub fn is_abs_move(&self) -> bool {
-        matches!(self.token(), Token::MoveMouse(_, _, Coordinate::Abs))
+        matches!(self.enigo(), Some(Token::MoveMouse(_, _, Coordinate::Abs)))
     }
 }
 
 impl Display for TimedToken {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.token() {
+        let token = match self.token() {
+            RecordedToken::BrowserClick { selector } => return write!(f, "Click {selector}"),
+            RecordedToken::Enigo(token) => token,
+        };
+        match token {
             Token::Key(key, Direction::Press) => write!(f, "Press {}", key_name(key)),
             Token::Key(key, _) => write!(f, "Release {}", key_name(key)),
             Token::Button(button, Direction::Press) => write!(f, "Press {button:?} mouse button"),

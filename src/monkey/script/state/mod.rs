@@ -1,5 +1,6 @@
 mod bezier_move;
 mod chain;
+mod deferred;
 mod idle;
 mod lognormal;
 mod micro_cmd;
@@ -10,9 +11,11 @@ mod poll_rate_yield;
 mod smooth_move;
 #[cfg(test)]
 mod test;
+mod type_text;
 
 pub use idle::idle;
 pub use lognormal::smooth_move;
 pub use micro_cmd::MicroCmd;
 pub use micro_cmd_iter::micro_cmd_iter;
 pub use once::Once;
+pub use type_text::type_text;

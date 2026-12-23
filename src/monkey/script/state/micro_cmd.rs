@@ -3,7 +3,10 @@ use tokio::time::Instant;
 use crate::monkey::script::{
     command::MicroCommand,
     state::{idle, once::Once, smooth_move},
-    user::{ClickToken, KeyboardToken, PreToken, ScrollToken, UserState, UserTokenProto},
+    user::{
+        ClickToken, CursorToken, KeyboardToken, PreToken, ScrollToken, UserState, UserTokenProto,
+    },
+    util::vector::Vector,
 };
 
 pub struct MicroCmd {
@@ -15,6 +18,13 @@ impl MicroCmd {
         Self {
             inner: match cmd {
                 MicroCommand::MoveToPosition(x, y) => Box::new(smooth_move(state, x, y)),
+                MicroCommand::SetPosition(x, y) => Box::new(Once::new(
+                    state,
+                    PreToken::Cursor(CursorToken::SetPosition(Vector::from_coords((x, y)))),
+                )),
+                MicroCommand::ClickSelector(selector) => {
+                    Box::new(Once::new(state, PreToken::BrowserClick(selector)))
+                }
                 MicroCommand::MouseButton(btn, dir) => {
                     Box::new(Once::new(state, PreToken::Click(ClickToken { btn, dir })))
                 }

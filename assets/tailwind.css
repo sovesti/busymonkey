@@ -55,8 +55,6 @@
         var(--light, oklch(0.55 0.03 279.08));
     --color-overlay1: var(--dark, oklch(0.62 0.04 276))
         var(--light, oklch(0.65 0.03 278.12));
-    --color-overlay0: var(--dark, oklch(0.55 0.03 277.1))
-        var(--light, oklch(0.71 0.02 274.6));
     --color-surface2: var(--dark, oklch(0.48 0.03 278.64))
         var(--light, oklch(0.76 0.02 273.15));
     --color-surface0: var(--dark, oklch(0.32 0.03 281.98))
@@ -67,6 +65,14 @@
         var(--light, oklch(0.93 0.01 264.52));
     --color-crust: var(--dark, oklch(0.18 0.02 284.2))
         var(--light, oklch(0.91 0.01 264.51));
+    --color-chart-blue: var(--dark, oklch(0.766 0.111 259.88))
+        var(--light, oklch(0.559 0.226 262.09));
+    --color-chart-green: var(--dark, oklch(0.858 0.109 142.72))
+        var(--light, oklch(0.625 0.177 140.44));
+    --color-chart-red: var(--dark, oklch(0.756 0.13 2.76))
+        var(--light, oklch(0.55 0.216 19.81));
+    --color-chart-yellow: var(--dark, oklch(0.919 0.07 86.53))
+        var(--light, oklch(0.714 0.149 67.78));
   }
 }
 @layer base {
@@ -257,20 +263,11 @@
   .m-4 {
     margin: calc(var(--spacing) * 4);
   }
-  .m-5 {
-    margin: calc(var(--spacing) * 5);
-  }
   .m-auto {
     margin: auto;
   }
   .mt-2 {
     margin-top: calc(var(--spacing) * 2);
-  }
-  .mt-4 {
-    margin-top: calc(var(--spacing) * 4);
-  }
-  .mt-8 {
-    margin-top: calc(var(--spacing) * 8);
   }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
@@ -296,9 +293,6 @@
   .size-\[2\.5rem\] {
     width: 2.5rem;
     height: 2.5rem;
-  }
-  .h-3 {
-    height: calc(var(--spacing) * 3);
   }
   .h-8 {
     height: calc(var(--spacing) * 8);
@@ -452,9 +446,6 @@
   .gap-2 {
     gap: calc(var(--spacing) * 2);
   }
-  .gap-3 {
-    gap: calc(var(--spacing) * 3);
-  }
   .gap-4 {
     gap: calc(var(--spacing) * 4);
   }
@@ -475,9 +466,6 @@
   }
   .overflow-clip {
     overflow: clip;
-  }
-  .rounded-2xl {
-    border-radius: var(--radius-2xl);
   }
   .rounded-full {
     border-radius: calc(infinity * 1px);
@@ -519,19 +507,12 @@
     background-color: var(--dark, oklch(0.18 0.02 284.2))
         var(--light, oklch(0.91 0.01 264.51));
   }
-  .bg-green-500 {
-    background-color: var(--color-green-500);
-  }
   .bg-inherit {
     background-color: inherit;
   }
   .bg-mantle {
     background-color: var(--dark, oklch(0.22 0.03 284.06))
         var(--light, oklch(0.93 0.01 264.52));
-  }
-  .bg-overlay2 {
-    background-color: var(--dark, oklch(0.69 0.04 274.73))
-        var(--light, oklch(0.6 0.03 278.69));
   }
   .bg-peach2 {
     background-color: var(--dark, oklch(0.82 0.1 52.63))
@@ -552,9 +533,6 @@
   }
   .p-4 {
     padding: calc(var(--spacing) * 4);
-  }
-  .p-8 {
-    padding: calc(var(--spacing) * 8);
   }
   .p-\[0\.5rem\] {
     padding: 0.5rem;
@@ -598,10 +576,6 @@
   .font-default {
     font-family: "Golos Text", sans-serif;
   }
-  .text-2xl {
-    font-size: var(--text-2xl);
-    line-height: var(--tw-leading, var(--text-2xl--line-height));
-  }
   .text-lg {
     font-size: var(--text-lg);
     line-height: var(--tw-leading, var(--text-lg--line-height));
@@ -626,15 +600,9 @@
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
   }
-  .text-wrap {
-    text-wrap: wrap;
-  }
   .text-base {
     color: var(--dark, oklch(0.24 0.03 283.91))
         var(--light, oklch(0.96 0.01 264.53));
-  }
-  .text-green-600 {
-    color: var(--color-green-600);
   }
   .text-overlay0 {
     color: var(--dark, oklch(0.55 0.03 277.1))
@@ -658,10 +626,6 @@
   }
   .italic {
     font-style: italic;
-  }
-  .tabular-nums {
-    --tw-numeric-spacing: tabular-nums;
-    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
   }
   .underline {
     text-decoration-line: underline;
@@ -799,26 +763,6 @@
   syntax: "*";
   inherits: false;
 }
-@property --tw-ordinal {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-slashed-zero {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-numeric-figure {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-numeric-spacing {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-numeric-fraction {
-  syntax: "*";
-  inherits: false;
-}
 @property --tw-shadow {
   syntax: "*";
   inherits: false;
@@ -907,11 +851,6 @@
       --tw-border-style: solid;
       --tw-leading: initial;
       --tw-font-weight: initial;
-      --tw-ordinal: initial;
-      --tw-slashed-zero: initial;
-      --tw-numeric-figure: initial;
-      --tw-numeric-spacing: initial;
-      --tw-numeric-fraction: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;

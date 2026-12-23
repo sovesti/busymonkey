@@ -1,5 +1,6 @@
 #[allow(unused)]
 pub(crate) mod browser;
+pub(crate) mod log;
 pub(crate) mod settings;
 mod tray;
 

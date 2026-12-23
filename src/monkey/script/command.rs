@@ -9,6 +9,8 @@ use std::{
 pub enum MicroCommand {
     Idle(Duration),
     MoveToPosition(i32, i32),
+    SetPosition(i32, i32),
+    ClickSelector(String),
     MouseButton(Button, Direction),
     Key(Key, Direction),
     Scroll(i32, Axis),
@@ -49,8 +51,23 @@ impl Command {
                         keys.into_iter().map(move |key| MicroCommand::Key(key, dir))
                     }),
             ),
-            Command::Text(txt) => todo!(),
+            Command::Text(txt) => Box::new(
+                txt.chars()
+                    .map(|ch| MicroCommand::Key(char_key(ch), Direction::Click))
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            ),
         }
+    }
+}
+
+/// Key that types `ch`
+pub fn char_key(ch: char) -> Key {
+    match ch {
+        ' ' => Key::Space,
+        '\n' => Key::Return,
+        '\t' => Key::Tab,
+        ch => Key::Unicode(ch),
     }
 }
 
@@ -64,7 +81,7 @@ pub type DynScriptCfg = Box<dyn ScriptCfg + 'static>;
 
 pub trait Script: Iterator<Item = Command> {}
 
-pub trait ScriptCfgWrap : ScriptCfg + Sized + 'static {
+pub trait ScriptCfgWrap: ScriptCfg + Sized + 'static {
     fn wrap(self) -> DynScriptCfg {
         Box::new(self)
     }

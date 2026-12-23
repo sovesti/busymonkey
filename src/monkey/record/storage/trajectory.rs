@@ -130,7 +130,7 @@ impl TimedPosition {
     }
 
     pub fn new(token: &TimedToken) -> Option<Self> {
-        if let &Token::MoveMouse(x, y, Coordinate::Abs) = token.token() {
+        if let &Token::MoveMouse(x, y, Coordinate::Abs) = token.enigo()? {
             Some(Self {
                 timestamp: token.timestamp(),
                 position: Vector::from_coords((x, y)),

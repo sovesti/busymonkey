@@ -13,7 +13,7 @@ use crate::client::templates::persistence::{
     AllRecordedScripts, AllRecordedScriptsStoreExt, AllRecordedScriptsStoreImplExt,
 };
 use crate::client::views::View;
-use crate::monkey::model::{TimedToken, Token};
+use crate::monkey::model::{RecordedToken, TimedToken};
 use crate::monkey::record::script::RecordedScript;
 
 #[component]
@@ -64,7 +64,7 @@ pub fn RecordedScriptPreview(
 }
 
 #[component]
-fn TokenRow(token: ReadSignal<Token>, ondelete: EventHandler<MouseEvent>) -> Element {
+fn TokenRow(token: ReadSignal<RecordedToken>, ondelete: EventHandler<MouseEvent>) -> Element {
     rsx! {
         td { class: "p-1 text-overlay0",
             TokenIcon { token }
