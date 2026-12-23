@@ -48,3 +48,14 @@
     --color-crust: var(--dark, oklch(0.18 0.02 284.2))
         var(--light, oklch(0.91 0.01 264.51));
 }
+
+@theme static {
+    --color-chart-blue: var(--dark, oklch(0.766 0.111 259.88))
+        var(--light, oklch(0.559 0.226 262.09));
+    --color-chart-green: var(--dark, oklch(0.858 0.109 142.72))
+        var(--light, oklch(0.625 0.177 140.44));
+    --color-chart-red: var(--dark, oklch(0.756 0.130 2.76))
+        var(--light, oklch(0.550 0.216 19.81));
+    --color-chart-yellow: var(--dark, oklch(0.919 0.070 86.53))
+        var(--light, oklch(0.714 0.149 67.78));
+}

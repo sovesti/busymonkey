@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 
+use crate::client::activity::Activity;
 use crate::client::components::Button;
 use crate::client::settings::persistence::use_settings;
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreExt};
@@ -43,9 +44,10 @@ impl ScriptStartHandle {
     pub fn new() -> Self {
         let denied = Signal::new(false);
         let available = use_resource(all_available_scripts);
+        let stats = ScriptStats::default();
         Self {
-            restart: use_start_script(denied, available),
-            stats: ScriptStats::default(),
+            restart: use_start_script(denied, available, stats),
+            stats,
             denied,
             available,
         }
@@ -59,12 +61,20 @@ impl ScriptStartHandle {
         self.stats.started
     }
 
+    pub fn started_at(&self) -> Signal<Option<chrono::DateTime<chrono::Local>>> {
+        self.stats.started_at
+    }
+
     pub fn elapsed(&self) -> Signal<Duration> {
         self.stats.elapsed
     }
 
     pub fn running(&self) -> bool {
         self.restart.pending()
+    }
+
+    pub fn activity(&self) -> Signal<Activity> {
+        self.stats.activity
     }
 
     pub fn available_scripts(&self) -> AvailableScripts {
@@ -76,27 +86,33 @@ impl ScriptStartHandle {
 struct ScriptStats {
     started: Signal<Option<Instant>>,
     elapsed: Signal<Duration>,
+    started_at: Signal<Option<chrono::DateTime<chrono::Local>>>,
+    activity: Signal<Activity>,
 }
 
 impl ScriptStats {
+    fn begin(&mut self, cursor: (i32, i32)) {
+        self.activity.set(Activity::with_cursor(cursor));
+        self.started_at.set(Some(chrono::Local::now()));
+        self.elapsed.set(Duration::ZERO);
+        self.started.set(Some(Instant::now()));
+    }
+
     fn update(&mut self, running: bool) {
         let start = *self.started.peek();
 
-        match (running, start) {
-            (true, None) => {
-                self.elapsed.set(Duration::ZERO);
-                self.started.set(Some(Instant::now()));
-            }
-            (false, Some(start)) => {
-                self.elapsed.set(start.elapsed());
-                self.started.set(None);
-            }
-            _ => {}
+        if let (false, Some(start)) = (running, start) {
+            self.elapsed.set(start.elapsed());
+            self.started.set(None);
         }
     }
 
     fn token(&mut self, token: Token) {
-        warn!("{token:?}");
+        if let Some(started) = *self.started.peek() {
+            self.activity
+                .write()
+                .record(started.elapsed().as_secs(), &token);
+        }
     }
 }
 
@@ -128,6 +144,7 @@ pub fn ScriptsView() -> Element {
 fn use_start_script(
     mut access_denied: Signal<bool>,
     available: AvailableScripts,
+    mut stats: ScriptStats,
 ) -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
     let profile = use_settings::<PersistentProfile>().inner();
@@ -145,7 +162,7 @@ fn use_start_script(
         let script = factory
             .ok_or_else(|| anyhow::anyhow!("no factory for {chosen}"))?
             .create_from_data(settings);
-        start_script(script, profile()).await
+        start_script(script, profile(), move |cursor| stats.begin(cursor)).await
     })
 }
 
@@ -186,9 +203,14 @@ fn use_logs(mut stats: ScriptStats) {
     use_future(move || {
         let mut cloned = logs.subscribe();
         async move {
-            while let Ok(msg) = cloned.recv().await {
-                let LogMessage::Token(token) = msg;
-                stats.token(token);
+            loop {
+                match cloned.recv().await {
+                    Ok(LogMessage::Token(token)) => stats.token(token),
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(count)) => {
+                        warn!("Activity statistics missed {count} events");
+                    }
+                    Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                }
             }
         }
     });
