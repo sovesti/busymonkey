@@ -49,8 +49,23 @@ impl Command {
                         keys.into_iter().map(move |key| MicroCommand::Key(key, dir))
                     }),
             ),
-            Command::Text(txt) => todo!(),
+            Command::Text(txt) => Box::new(
+                txt.chars()
+                    .map(|ch| MicroCommand::Key(char_key(ch), Direction::Click))
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            ),
         }
+    }
+}
+
+/// Key that types `ch`
+pub fn char_key(ch: char) -> Key {
+    match ch {
+        ' ' => Key::Space,
+        '\n' => Key::Return,
+        '\t' => Key::Tab,
+        ch => Key::Unicode(ch),
     }
 }
 

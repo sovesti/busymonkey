@@ -1,10 +1,13 @@
 use std::time::Duration;
 use std::{iter, vec};
 
+use rand::RngExt;
+use rand::rngs::SmallRng;
 use serde::{Deserialize, Serialize};
 
 use crate::monkey::model::Token;
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory, ScriptMeta};
+use crate::monkey::record::text::{Segment, split_typing};
 use crate::monkey::script::{Command, DynScript, DynScriptCfg, MicroCommand, Script, ScriptCfg};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -46,16 +49,54 @@ impl AsRef<Vec<Token>> for RecordedScript {
 
 #[derive(Clone)]
 pub struct RecordedScriptCfg {
-    tokens: Vec<Token>,
+    segments: Vec<Segment>,
+    /// Words of all texts typed in the recording
+    words: Vec<String>,
     delay: Duration,
 }
 
 impl RecordedScriptCfg {
     pub fn new<T: IntoIterator<Item = Token>>(delay: Duration, tokens: T) -> Self {
+        let segments = split_typing(&tokens.into_iter().collect::<Vec<_>>());
+        let words = segments
+            .iter()
+            .filter_map(|segment| match segment {
+                Segment::Text(text) => Some(text.split_whitespace().map(str::to_owned)),
+                Segment::Tokens(_) => None,
+            })
+            .flatten()
+            .collect();
         Self {
-            tokens: tokens.into_iter().collect(),
+            segments,
+            words,
             delay,
         }
+    }
+
+    /// One pass over the recording, typed texts made of fresh words
+    fn round(&self, rng: &mut SmallRng) -> Vec<Command> {
+        let mut commands: Vec<Command> = vec![];
+        for segment in &self.segments {
+            match segment {
+                Segment::Tokens(tokens) => commands.extend(tokens.iter().cloned().map(to_command)),
+                Segment::Text(text) => commands.push(Command::Text(self.compose(text, rng))),
+            }
+        }
+        commands.push(Command::Single(MicroCommand::Idle(self.delay)));
+        commands
+    }
+
+    /// Text with as many words as `like`, picked from the recording's words
+    fn compose(&self, like: &str, rng: &mut SmallRng) -> String {
+        let count = like.split_whitespace().count();
+        let mut text = (0..count)
+            .map(|_| self.words[rng.random_range(..self.words.len())].as_str())
+            .collect::<Vec<_>>()
+            .join(" ");
+        if like.ends_with(char::is_whitespace) {
+            text.push(' ');
+        }
+        text
     }
 }
 
@@ -65,14 +106,9 @@ impl ScriptCfg for RecordedScriptCfg {
     }
 
     fn script(&mut self) -> DynScript {
-        Box::new(
-            self.tokens
-                .clone()
-                .into_iter()
-                .map(to_command)
-                .chain(iter::once(Command::Single(MicroCommand::Idle(self.delay))))
-                .cycle(),
-        )
+        let cfg = self.clone();
+        let mut rng = rand::make_rng::<SmallRng>();
+        Box::new(iter::repeat_with(move || cfg.round(&mut rng)).flatten())
     }
 }
 
