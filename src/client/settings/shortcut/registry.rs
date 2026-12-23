@@ -3,14 +3,47 @@ use std::fmt::{self, Display};
 
 use dioxus::prelude::*;
 
-use crate::client::settings::persistence::{SettingsCategory, use_settings};
+use crate::client::settings::persistence::SettingsCategory;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ShortcutAction {
     ToggleScript,
+    StopRecording,
+    ShowStatistics,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+impl ShortcutAction {
+    pub const ALL: [Self; 3] = [
+        Self::ToggleScript,
+        Self::StopRecording,
+        Self::ShowStatistics,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::ToggleScript => "Start/Stop script",
+            Self::StopRecording => "Stop recording",
+            Self::ShowStatistics => "Show statistics",
+        }
+    }
+
+    fn default_keys(self) -> ShortcutKeys {
+        match self {
+            Self::ToggleScript => {
+                ShortcutKeys::new(Code::Space, Modifiers::CONTROL | Modifiers::SHIFT)
+            }
+            Self::StopRecording => {
+                ShortcutKeys::new(Code::KeyR, Modifiers::CONTROL | Modifiers::ALT)
+            }
+            Self::ShowStatistics => {
+                ShortcutKeys::new(Code::KeyH, Modifiers::CONTROL | Modifiers::ALT)
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShortcutKeys {
     code: Code,
     modifiers: Modifiers,
@@ -42,37 +75,58 @@ impl Display for ShortcutKeys {
     }
 }
 
-#[derive(Clone, Debug, Store)]
+#[derive(Clone, Debug, Store, Serialize, Deserialize, Default)]
 pub struct ShortcutsRegistry {
     known: HashMap<ShortcutAction, ShortcutKeys>,
 }
 
+impl SettingsCategory for ShortcutsRegistry {
+    fn name() -> String {
+        "shortcuts".into()
+    }
+}
+
 impl ShortcutsRegistry {
-    pub fn new() -> Self {
-        Self::default()
+    pub fn keys(&self, action: ShortcutAction) -> ShortcutKeys {
+        self.known
+            .get(&action)
+            .copied()
+            .unwrap_or_else(|| action.default_keys())
+    }
+
+    pub fn conflict(&self, action: ShortcutAction, keys: ShortcutKeys) -> Option<ShortcutAction> {
+        ShortcutAction::ALL
+            .into_iter()
+            .find(|other| *other != action && self.keys(*other) == keys)
     }
 }
 
-#[store(pub)]
-impl<Lens> Store<ShortcutsRegistry, Lens> {
-    fn load_or_default(&self, action: ShortcutAction) -> Option<ShortcutKeys> {
-        self.known()
-            .get(action)
-            .map(|store| store.cloned())
-            .or_else(|| ShortcutsRegistry::default().known.get(&action).copied())
-    }
-}
+#[cfg(all(test, feature = "desktop"))]
+mod tests {
+    use super::*;
 
-impl Default for ShortcutsRegistry {
-    fn default() -> Self {
-        Self {
-            known: HashMap::from([(
-                ShortcutAction::ToggleScript,
-                ShortcutKeys::new(
-                    Code::Space,
-                    Modifiers::empty() | Modifiers::CONTROL | Modifiers::SHIFT,
-                ),
-            )]),
+    #[test]
+    fn shortcut_overrides_survive_reload_and_respect_defaults() {
+        let mut settings = ShortcutsRegistry::default();
+        for action in ShortcutAction::ALL {
+            assert_eq!(settings.conflict(action, settings.keys(action)), None);
         }
+        let keys = ShortcutKeys::new(Code::F8, Modifiers::ALT);
+        settings.known.insert(ShortcutAction::StopRecording, keys);
+        let saved = toml::to_string(&settings).unwrap();
+        let loaded: ShortcutsRegistry = toml::from_str(&saved).unwrap();
+        assert_eq!(loaded.keys(ShortcutAction::StopRecording), keys);
+        assert_eq!(
+            loaded.conflict(ShortcutAction::ShowStatistics, keys),
+            Some(ShortcutAction::StopRecording)
+        );
+        assert_eq!(
+            loaded.keys(ShortcutAction::ToggleScript).to_string(),
+            "Ctrl + Shift + Space"
+        );
+        assert_eq!(
+            loaded.keys(ShortcutAction::ShowStatistics).to_string(),
+            "Ctrl + Alt + H"
+        );
     }
 }
