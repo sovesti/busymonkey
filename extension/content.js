@@ -13,9 +13,12 @@ document.addEventListener(
   "click",
   (event) => {
     if (!event.isTrusted || !event.detail) return;
-    const button = event.target.closest(
+    var button = event.target.closest(
       'button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])',
     );
+    if (!button && event.target.tagName === 'A') {
+      button = event.target;
+    }
     if (button)
       chrome.runtime.sendMessage({
         action: "click",
