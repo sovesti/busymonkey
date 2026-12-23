@@ -1,5 +1,6 @@
 use std::fmt::{self, Display};
 
+use crate::client::auth::AuthenticationState;
 use crate::client::components::{
     Button, ButtonAlignment, ButtonSize, ButtonVariant, SidebarContent, ToastProvider, use_sidebar,
 };
@@ -18,6 +19,7 @@ use super::settings::SettingsView;
 pub fn ViewsInSidebar() -> Element {
     let current = use_signal(|| View::Scripts);
     use_context_provider(|| current);
+    use_context_provider(AuthenticationState::new);
 
     rsx! {
         SidebarProvider { default_open: false,

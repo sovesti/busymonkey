@@ -96,6 +96,10 @@
     object-fit: cover;
 }
 
+.dx-item[data-variant="muted"] .dx-item-media svg {
+    color: var(--color-surface1);
+}
+
 /* Item Content */
 .dx-item-content {
     display: flex;
@@ -121,7 +125,7 @@
 
 .dx-item[data-variant="muted"] .dx-item-title {
     border-color: transparent;
-    color: var(--color-subtext0);
+    color: var(--color-surface2);
 }
 
 /* Item Description */
@@ -140,7 +144,7 @@
 
 .dx-item[data-variant="muted"] .dx-item-description {
     border-color: transparent;
-    color: var(--color-subtext0);
+    color: var(--color-surface1);
 }
 
 /* Item Actions */

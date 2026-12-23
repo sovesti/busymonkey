@@ -1,6 +1,7 @@
 use std::time::Duration;
 
-use crate::monkey::script::{brainless_caps_lock::BrainlessCapsLockCfg, command::{ScriptCfgWrap, DynScriptCfg}, composite::CompositeScriptCfg, smooth_wander::SmoothWanderCfg};
+use crate::monkey::script::{brainless_caps_lock::BrainlessCapsLockCfg, command::{ScriptCfgWrap, DynScriptCfg}, composite::CompositeScriptCfg};
+use super::smooth_wander::SmoothWanderCfg;
 
 pub fn special_script() -> DynScriptCfg {
     Box::new(CompositeScriptCfg::new(

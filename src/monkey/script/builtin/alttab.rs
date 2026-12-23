@@ -109,5 +109,5 @@ fn alttab(value: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
 
 inventory::submit! {
     ScriptFactory::new_meta("alttab",
-        || { ScriptMeta::new("Change window", "Alt+Tab few times") }, || { vec![] }, alttab)
+        || { ScriptMeta::new("Change window", "Alt+Tab in hurry like you are busy") }, || { vec![] }, alttab)
 }

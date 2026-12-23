@@ -74,7 +74,14 @@ impl TimedToken {
 impl Display for TimedToken {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let token = match self.token() {
-            RecordedToken::BrowserClick { selector } => return write!(f, "Click {selector}"),
+            RecordedToken::BrowserClick { selector } => {
+                let selector = if selector.len() > 15 {
+                    &format!("{}...", &selector[..15])
+                } else {
+                    selector
+                };
+                return write!(f, "Click {selector}");
+            }
             RecordedToken::Enigo(token) => token,
         };
         match token {
