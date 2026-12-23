@@ -3,21 +3,21 @@ use crate::monkey::script::DynScriptCfg;
 use crate::monkey::script::command::{Command, DynScript, ScriptCfg, ScriptCfgWrap};
 
 #[derive(Clone)]
-struct SecretScriptCfg;
+struct GmailScriptCfg;
 
-impl ScriptCfg for SecretScriptCfg {
+impl ScriptCfg for GmailScriptCfg {
     fn dyn_clone(&self) -> DynScriptCfg {
         Box::new(self.clone())
     }
 
     fn script(&mut self) -> DynScript {
-        Box::new(SecretScript)
+        Box::new(GmailScript)
     }
 }
 
-struct SecretScript;
+struct GmailScript;
 
-impl Iterator for SecretScript {
+impl Iterator for GmailScript {
     type Item = Command;
 
     fn next(&mut self) -> Option<Command> {
@@ -25,15 +25,15 @@ impl Iterator for SecretScript {
     }
 }
 
-fn secret(value: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
-    Ok(SecretScriptCfg.wrap())
+fn gmail(value: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
+    Ok(GmailScriptCfg.wrap())
 }
 
 inventory::submit! {
     ScriptFactory::new_meta(
-        "secret",
-        || { ScriptMeta::new("Secret script", "Some cool secret mouse movements") },
+        "gmail",
+        || { ScriptMeta::new("Compose letter in Gmail", "Open Gmail and write a business letter") },
         || { vec![] },
-        secret
+        gmail
     )
 }

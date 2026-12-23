@@ -1,15 +1,19 @@
 use crate::monkey::{Instant, model::Token, profile::MonkeyProfile};
 
 #[cfg(feature = "desktop")]
+mod alttab;
+#[cfg(feature = "desktop")]
 mod brainless_caps_lock;
 mod command;
 pub(crate) mod composite;
 #[cfg(feature = "desktop")]
+mod gmail;
+#[cfg(feature = "desktop")]
+mod idle;
+#[cfg(feature = "desktop")]
 pub(crate) mod jitter;
 #[cfg(feature = "desktop")]
 mod run;
-#[cfg(feature = "desktop")]
-mod secret;
 #[cfg(feature = "desktop")]
 mod smooth_wander;
 #[cfg(feature = "desktop")]
@@ -19,6 +23,8 @@ mod state;
 #[cfg(feature = "desktop")]
 mod user;
 pub(crate) mod util;
+#[cfg(feature = "desktop")]
+mod wikipedia;
 
 #[cfg(feature = "desktop")]
 pub use run::start_script;

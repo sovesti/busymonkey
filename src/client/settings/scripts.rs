@@ -146,19 +146,21 @@ fn use_labels() -> ReadSignal<HashMap<String, String>> {
 }
 
 fn iter_factories(available: &[String]) -> impl Iterator<Item = Result<VNode, RenderError>> {
-    inventory::iter::<ScriptFactory>
+    let mut factories: Vec<_> = inventory::iter::<ScriptFactory>
         .into_iter()
         .filter(|f| !f.has_key("recorded"))
-        .map(move |factory| {
-            rsx! {
-                FactorySelectOption {
-                    name: factory.key(),
-                    label: factory.label(),
-                    description: factory.description(),
-                    available: available.contains(&factory.key()),
-                }
+        .collect();
+    factories.sort_by_key(|f| (!available.contains(&f.key()), f.label()));
+    factories.into_iter().map(move |factory| {
+        rsx! {
+            FactorySelectOption {
+                name: factory.key(),
+                label: factory.label(),
+                description: factory.description(),
+                available: available.contains(&factory.key()),
             }
-        })
+        }
+    })
 }
 
 #[component]
