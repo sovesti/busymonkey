@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::time::Duration;
 
 use dioxus::prelude::*;
@@ -9,10 +10,11 @@ use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
-use crate::client::templates::persistence::AllRecordedScripts;
+use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreExt};
 use crate::client::templates::script::RecordedScriptParameters;
 use crate::monkey::Instant;
 use crate::monkey::model::parameters::ScriptFactory;
+use crate::monkey::record::script::{RecordedScript, RecordedScriptCfg};
 use crate::monkey::script::composite::CompositeScriptCfg;
 use crate::monkey::script::{DynScriptCfg, ScriptCfgWrap, start_script};
 use crate::scripts::api::available_scripts;
@@ -43,7 +45,7 @@ pub struct ScriptStartHandle {
 impl ScriptStartHandle {
     pub fn new() -> Self {
         let denied = Signal::new(false);
-        let available = use_resource(all_available_scripts);
+        let available = use_resource(available_scripts);
         Self {
             restart: use_start_script(denied, available),
             started: Signal::new(None),
@@ -143,10 +145,28 @@ fn create_cfg(
                     .is_some_and(|scripts| scripts.contains(&s.key()))
             })
             .filter(|s| !s.has_key("recorded"))
+            .filter(|s| registry.is_enabled(&s.key()))
             .filter_map(|f| registry.create_with_settings(f).ok())
-            .chain(recorded.read().cfg(params.delay().unwrap_or_default())),
+            .chain(recorded_scripts(&registry, &recorded.tokens()(), &params)),
     )?
     .wrap())
+}
+
+fn recorded_scripts(
+    registry: &Store<ScriptSettingsRegistry>,
+    recorded: &HashMap<u64, RecordedScript>,
+    params: &RecordedScriptParameters,
+) -> impl Iterator<Item = DynScriptCfg> {
+    recorded
+        .values()
+        .filter(|s| registry.is_enabled(&s.id().to_string()))
+        .map(|s| {
+            RecordedScriptCfg::new(
+                params.delay().unwrap_or_default(),
+                s.as_ref().iter().cloned(),
+            )
+            .wrap()
+        })
 }
 
 #[cfg(feature = "desktop")]

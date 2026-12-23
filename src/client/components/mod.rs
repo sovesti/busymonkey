@@ -1,4 +1,5 @@
 mod button;
+mod checkbox;
 mod item;
 mod select;
 mod sheet;
@@ -7,8 +8,8 @@ mod skeleton;
 mod slider;
 mod tabs;
 mod toast;
-mod checkbox;
 pub use button::*;
+pub use checkbox::*;
 pub use item::*;
 pub use select::*;
 pub use sidebar::*;

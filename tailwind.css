@@ -1,6 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap");
 @import "tailwindcss";
 
 @theme inline {
+    --font-default: "Golos Text", sans-serif;
     --color-rosewater: var(--dark, oklch(0.92 0.02 30.49))
         var(--light, oklch(0.71 0.1 33.1));
     --color-error: var(--dark, oklch(0.81 0.13 2.76))

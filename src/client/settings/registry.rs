@@ -69,6 +69,14 @@ impl<Lens> Store<ScriptSettingsRegistry, Lens> {
             self.chosen().set("recorded".to_owned());
         }
     }
+
+    fn is_enabled(&self, key: &str) -> bool {
+        self.enabled().read().get(key).copied().unwrap_or(true)
+    }
+
+    fn set_enabled(&mut self, key: &str, enabled: bool) {
+        self.enabled().write().insert(key.to_owned(), enabled);
+    }
 }
 
 impl Default for ScriptSettingsRegistry {

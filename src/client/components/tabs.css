@@ -6,26 +6,31 @@
 
 .dx-tabs-list {
     display: flex;
-    width: fit-content;
     box-sizing: border-box;
     flex: 1;
     flex-direction: row;
-    padding: 0.25rem;
     border: none;
-    gap: 0.25rem;
 }
 
 .dx-tabs-trigger {
-    padding: 4px 8px;
     border: none;
-    background: none;
     cursor: pointer;
+    z-index: 1;
+    background-color: var(--color-base);
+}
+
+.dx-tabs-trigger[data-state="active"] {
+    background-color: var(--color-mantle);
+}
+
+.dx-tabs-trigger:hover:not([data-state="active"]) {
+    background-color: var(--color-crust);
 }
 
 .dx-tabs-content {
     width: 100%;
     box-sizing: border-box;
-    padding: 2rem;
+    padding: 1rem;
 }
 
 .dx-tabs-content[data-state="inactive"] {

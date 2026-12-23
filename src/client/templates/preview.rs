@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{ArrowLeft, Book, BookPlus, X};
+use dioxus_icons::lucide::{ArrowLeft, Book, BookPlus, Plus, X};
 
 use crate::client::components::{
-    Button, ButtonSize, ButtonVariant, Item, ItemContent, ItemMedia, ItemMediaVariant, ItemSize,
-    ItemTitle, ItemVariant,
+    Button, ButtonSize, ButtonVariant, Item, ItemContent, ItemDescription, ItemMedia,
+    ItemMediaVariant, ItemSize, ItemTitle, ItemVariant,
 };
 use crate::client::settings::persistence::{use_save_settings, use_settings};
 use crate::client::templates::TokenIcon;
@@ -22,27 +22,10 @@ pub fn NewScriptView() -> Element {
     rsx! {
         Button {
             variant: ButtonVariant::Ghost,
-            class: "self-center",
+            class: "flex flex-row gap-4 items-center self-center",
             onclick: move |_| view.set(View::Templates),
-            BookPlus { size: 20 }
-            "New..."
-        }
-    }
-}
-
-#[component]
-fn RecordedScriptItem(script: Store<RecordedScript>, focused: Signal<Option<u64>>) -> Element {
-    rsx! {
-        Item {
-            variant: ItemVariant::Clickable,
-            size: ItemSize::Sm,
-            onclick: move |_| focused.set(Some(script.read().id())),
-            ItemMedia { variant: ItemMediaVariant::Icon,
-                Book { class: "text-overlay1" }
-            }
-            ItemContent {
-                ItemTitle { "{script.read().name()}" }
-            }
+            Plus { size: 20 }
+            "New script"
         }
     }
 }
@@ -54,7 +37,7 @@ pub fn RecordedScriptPreview(
 ) -> Element {
     let mut stored = use_settings::<AllRecordedScripts>();
     rsx! {
-        div { class: "p-2 m-2 mb-10 min-h-0 w-full scrollbar-thumb-overlay0 overflow-auto bg-mantle rounded-lg",
+        div { class: "mb-10 min-h-0 bg-mantle rounded-lg",
             div { class: "flex flex-row min-h-0 gap-4 items-center",
                 Button {
                     variant: ButtonVariant::Ghost,
