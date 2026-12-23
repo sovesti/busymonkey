@@ -14,7 +14,7 @@ use crate::client::templates::persistence::{
 };
 use crate::client::views::View;
 use crate::monkey::model::{RecordedToken, TimedToken};
-use crate::monkey::record::script::RecordedScript;
+use crate::monkey::record::script::RecordedScriptCfg;
 
 #[component]
 pub fn NewScriptView() -> Element {
@@ -32,7 +32,7 @@ pub fn NewScriptView() -> Element {
 
 #[component]
 pub fn RecordedScriptPreview(
-    script: Store<RecordedScript>,
+    script: Store<RecordedScriptCfg>,
     focused: Signal<Option<u64>>,
 ) -> Element {
     let mut stored = use_settings::<AllRecordedScripts>();

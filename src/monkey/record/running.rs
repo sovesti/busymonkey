@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use super::script::RecordedScript;
+//use super::script::RecordedScript;
 use super::storage::{
     RecordingStorage,
     linear::{Linear, LinearStoreExt},
@@ -8,8 +8,8 @@ use super::storage::{
     stoppable::{Stoppable, StoppableStoreExt},
     truncate::{TruncateMoves, TruncateMovesStoreExt},
 };
-use crate::monkey::model::TimedToken;
 use crate::monkey::profile::CalculateUserProfile;
+use crate::monkey::{model::TimedToken, record::script::RecordedScriptCfg};
 
 #[derive(Clone, Copy)]
 pub struct RunningScriptRecording {
@@ -28,14 +28,8 @@ impl RunningScriptRecording {
         }
     }
 
-    pub fn finish(&self) -> RecordedScript {
-        RecordedScript::new(
-            (self.name)(),
-            self.storage.delegate().delegate().delegate().all()()
-                .into_iter()
-                .map(|t| t.token().clone())
-                .collect(),
-        )
+    pub fn finish(&self) -> RecordedScriptCfg {
+        RecordedScriptCfg::new((self.name)(), self.storage.delegate().delegate().delegate().all()())
     }
 
     pub fn profile(&self) -> impl CalculateUserProfile {

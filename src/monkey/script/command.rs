@@ -1,11 +1,12 @@
 use enigo::{Axis, Button, Direction, Key, agent::Token};
+use serde::{Deserialize, Serialize};
 use std::{
     iter::{Iterator, once, repeat},
     time::Duration,
 };
 
 /// Middle-level commands to be turned into sequence of `Token`s
-#[derive(Clone)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub enum MicroCommand {
     Idle(Duration),
     MoveToPosition(i32, i32),
@@ -30,7 +31,7 @@ impl MicroCommand {
 /// additional semantics, which interpreter may or may not use.
 ///
 /// Must have a fallback to a sequence of microcommands (`into_micros` method)
-#[derive(Clone)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub enum Command {
     Single(MicroCommand),

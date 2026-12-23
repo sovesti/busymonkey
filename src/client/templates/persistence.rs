@@ -7,20 +7,18 @@ use serde::{Deserialize, Serialize};
 
 use crate::client::settings::persistence::SettingsCategory;
 use crate::monkey::model::Token;
-use crate::monkey::record::script::{RecordedScript, RecordedScriptCfg};
+use crate::monkey::record::script::RecordedScriptCfg;
 use crate::monkey::script::composite::CompositeScriptCfg;
 use crate::monkey::script::{DynScriptCfg, ScriptCfg, ScriptCfgWrap};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Store)]
 pub struct AllRecordedScripts {
-    tokens: HashMap<u64, RecordedScript>,
+    tokens: HashMap<u64, RecordedScriptCfg>,
 }
 
 impl AllRecordedScripts {
     pub fn cfg(&self, delay: Duration) -> impl Iterator<Item = DynScriptCfg> {
-        self.tokens
-            .values()
-            .map(move |s| RecordedScriptCfg::new(delay, s.as_ref().iter().cloned()).wrap())
+        self.tokens.values().map(|e| e.dyn_clone())
     }
 }
 
@@ -33,12 +31,12 @@ impl SettingsCategory for AllRecordedScripts {
 #[store(pub)]
 impl<Lens> Store<AllRecordedScripts, Lens> {
     fn remove(&mut self, id: u64, i: usize) {
-        if let Some(mut store) = self.tokens().get(id) {
-            store.write().as_mut().remove(i);
-        }
+        // if let Some(mut store) = self.tokens().get(id) {
+        //     store.write().as_mut().remove(i);
+        // }
     }
 
-    fn create(&mut self, script: RecordedScript) {
+    fn create(&mut self, script: RecordedScriptCfg) {
         self.tokens().insert(script.id(), script);
     }
 }
