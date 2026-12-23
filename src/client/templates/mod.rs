@@ -3,91 +3,180 @@ pub(crate) mod preview;
 pub(crate) mod script;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{Keyboard, Mouse, MousePointer2, MousePointerClick};
+use dioxus_icons::lucide::{Keyboard, Mouse, MousePointer2, MousePointerClick, Play};
 
-use crate::client::components::{Button, ButtonVariant};
-use crate::client::settings::persistence::{use_save_settings, use_settings};
-use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
-use crate::client::templates::persistence::{
-    PersistentRecordedScript, PersistentRecordedScriptStoreExt,
+use crate::client::components::{Button, ButtonSize, ButtonVariant};
+use crate::client::settings::persistence::{
+    use_save_settings, use_save_settings_silent, use_settings,
 };
+use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
+use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreImplExt};
 use crate::monkey::model::{TimedToken, Token};
-use crate::monkey::profile::CalculateUserProfile;
-use crate::monkey::profile::recorded::RecordedProfile;
-use crate::monkey::record::storage::linear::{Linear, LinearStoreExt};
-use crate::monkey::record::storage::profiling::{Profile, ProfileStoreExt};
-use crate::monkey::record::storage::stoppable::{Stoppable, StoppableStoreExt};
-use crate::monkey::record::storage::truncate::{TruncateMoves, TruncateMovesStoreExt};
+use crate::monkey::record::running::RunningScriptRecording;
+use crate::monkey::record::storage::RecordingStorage;
+use crate::monkey::record::storage::linear::LinearStoreExt;
+use crate::monkey::record::storage::profiling::ProfileStoreExt;
+use crate::monkey::record::storage::stoppable::StoppableStoreExt;
+use crate::monkey::record::storage::truncate::TruncateMovesStoreExt;
 use crate::monkey::record::use_recording;
 
-type Recording = Store<Stoppable<TruncateMoves<Profile<Linear>>>>;
+#[component]
+pub fn RecordingContextProvider(children: Element) -> Element {
+    let stopped = use_signal(|| true);
+    let name = use_signal(String::new);
+    let ctx = RecordingContext {
+        stopped,
+        started: use_signal(|| false),
+        recorded: use_settings(),
+        profile: use_settings(),
+        saves: (
+            use_save_settings::<AllRecordedScripts>(),
+            use_save_settings_silent::<PersistentProfile>(),
+        ),
+        storage: RunningScriptRecording::new(name, stopped.into()),
+        name,
+        action: use_recording(),
+    };
+    use_context_provider(move || ctx);
+    rsx! {
+        {children}
+    }
+}
+
+#[derive(Clone, Copy)]
+struct RecordingContext {
+    recorded: Store<AllRecordedScripts>,
+    profile: Store<PersistentProfile>,
+    saves: (Action<(), ()>, Action<(), ()>),
+    storage: RunningScriptRecording,
+    stopped: Signal<bool>,
+    started: Signal<bool>,
+    name: Signal<String>,
+    action: Action<(RunningScriptRecording,), ()>,
+}
+
+impl RecordingContext {
+    fn start(mut self) {
+        self.stopped.set(false);
+        self.started.set(true);
+        self.action.call(self.storage);
+    }
+
+    fn stop(mut self) {
+        self.stopped.set(true);
+    }
+
+    fn reset(mut self) {
+        self.stop();
+        self.started.set(false);
+        self.storage.reset();
+        self.action.cancel();
+        self.name.set("".to_owned());
+    }
+
+    fn save(mut self) {
+        self.recorded.create(self.storage.finish());
+        self.profile.record(&self.storage.profile());
+        self.saves.0.call();
+        self.saves.1.call();
+    }
+}
 
 #[component]
 pub fn TemplatesView() -> Element {
-    let mut running = use_signal(|| true);
-    let storage = use_storage(running.into());
-    let mut recorded = use_settings::<PersistentRecordedScript>();
-    let mut profile = use_settings::<PersistentProfile>();
-    let mut saves = (
-        use_save_settings::<PersistentRecordedScript>(),
-        use_save_settings::<PersistentProfile>(),
-    );
-    use_recording(storage);
+    let mut ctx: RecordingContext = use_context();
+    rsx! {
+        if (ctx.started)() {
+            OngoingRecording {}
+        } else {
+            ReadyToRecord {}
+        }
+    }
+}
+
+#[component]
+fn ReadyToRecord() -> Element {
+    let mut ctx: RecordingContext = use_context();
+    rsx! {
+        div { class: "flex flex-col rounded-xl self-center w-196 h-112 min-h-0 items-center p-4 m-1 gap-6 text-lg bg-mantle shadow-md text-md",
+            p { "Here you can record a new script." }
+            p {
+                span { "Choose a name for it, then click big button and start doing something " }
+                span { class: "italic", "business-like" }
+                span { "." }
+            }
+            p {
+                span { "When you are done, go back here and click " }
+                span { class: "outline-1 outline-overlay1 rounded-lg p-1 pl-3 pr-3 m-2 font-medium shadow-md",
+                    "Stop"
+                }
+                span { "." }
+            }
+            input {
+                class: "p-2 outline-1 outline-overlay1 rounded-md focus:outline-2",
+                r#type: "text",
+                placeholder: "E.g. Browse tasks",
+                initial_value: "",
+                value: (ctx.name)(),
+                required: true,
+                oninput: move |evt| ctx.name.set(evt.value()),
+            }
+            Button {
+                variant: ButtonVariant::Solid,
+                size: ButtonSize::Big,
+                class: "flex shrink-0 grow-0",
+                disabled: ctx.name.read().is_empty(),
+                onclick: move |_| ctx.start(),
+                Play { size: 36 }
+            }
+        }
+    }
+}
+
+#[component]
+fn OngoingRecording() -> Element {
+    let mut ctx: RecordingContext = use_context();
     rsx! {
         div { class: "flex flex-col min-h-0 items-center m-1",
             div { class: "flex flex-row justify-end m-1 gap-4",
                 Button {
                     variant: ButtonVariant::Ghost,
-                    disabled: !running(),
-                    onclick: move |_| running.set(false),
+                    onclick: move |_| ctx.reset(),
+                    "Reset"
+                }
+                Button {
+                    variant: ButtonVariant::Ghost,
+                    disabled: (ctx.stopped)(),
+                    onclick: move |_| ctx.stop(),
                     "Stop"
                 }
                 Button {
                     variant: ButtonVariant::Solid,
-                    disabled: running(),
-                    onclick: move |_| use_save_recorded(saves, recorded, profile, storage),
+                    disabled: !(ctx.stopped)(),
+                    onclick: move |_| ctx.save(),
                     "Save"
                 }
             }
-            TokensTable { store: storage.delegate().delegate().delegate().all() }
+            TokensTable { store: ctx.storage.tokens() }
         }
     }
-}
-
-fn use_save_recorded(
-    mut saves: (Action<(), ()>, Action<(), ()>),
-    mut recorded: Store<PersistentRecordedScript>,
-    mut profile: Store<PersistentProfile>,
-    storage: Recording,
-) {
-    recorded.tokens().write().as_mut().clear();
-    recorded.tokens().write().as_mut().extend_from_slice(
-        storage.delegate().delegate().delegate().all()()
-            .into_iter()
-            .map(|t| t.token().clone())
-            .collect::<Vec<_>>()
-            .as_slice(),
-    );
-    profile.record(&RecordedProfile(storage.delegate().delegate()()));
-    saves.0.call();
-    saves.1.call();
 }
 
 #[component]
 fn TokensTable(store: Store<Vec<TimedToken>>) -> Element {
     rsx! {
-        div { class: "grow p-2 min-h-0 w-3/4 overflow-auto",
+        div { class: "grow m-4 min-h-0 w-1/2 overflow-auto bg-mantle rounded-xl",
             table { class: "min-h-0 w-full table-fixed",
                 thead { class: "w-full",
                     tr { class: "w-full",
-                        th { class: "w-1/8", "" }
-                        th { class: "w-1/2 p-1 text-overlay0 text-md text-left", "Action" }
+                        th { class: "", "" }
+                        th { class: "w-2/3 p-2 text-overlay0 text-md text-left", "Action" }
                         th { class: "p-1 text-overlay0 text-md text-left", "Time" }
                     }
                 }
                 tbody {
                     for token in store.iter() {
-                        tr { class: "border-t-1 border-crust",
+                        tr { class: "odd:bg-crust",
                             TokenRow { token }
                         }
                     }
@@ -100,32 +189,28 @@ fn TokensTable(store: Store<Vec<TimedToken>>) -> Element {
 #[component]
 fn TokenRow(token: ReadSignal<TimedToken>) -> Element {
     rsx! {
-        td { class: "m-1 p-1 text-overlay0",
+        td { class: "pl-4 text-overlay1",
             TokenIcon { token: token.map(TimedToken::token) }
         }
-        td { class: "m-1 p-1", "{token}" }
-        td { class: "m-1 p-1 text-left", {token.read().format_time()} }
+        td { class: "p-2", "{token}" }
+        td { class: "text-left text-overlay1", {token.read().format_time()} }
     }
-}
-
-fn use_storage(stopped: ReadSignal<bool>) -> Recording {
-    use_store(move || Stoppable::new(TruncateMoves::new(Profile::new(Linear::new())), stopped))
 }
 
 #[component]
 pub fn TokenIcon(token: ReadSignal<Token>) -> Element {
     match token() {
         Token::Key(_, _) => rsx! {
-            Keyboard { size: 20 }
+            Keyboard { size: 24 }
         },
         Token::Button(_, _) => rsx! {
-            MousePointerClick { size: 20 }
+            MousePointerClick { size: 24 }
         },
         Token::MoveMouse(_, _, _) => rsx! {
-            MousePointer2 { size: 20 }
+            MousePointer2 { size: 24 }
         },
         Token::Scroll(_, _) => rsx! {
-            Mouse { size: 20 }
+            Mouse { size: 24 }
         },
         _ => rsx! {},
     }

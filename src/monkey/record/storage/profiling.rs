@@ -2,22 +2,30 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 
-use crate::monkey::model::{Coordinate, TimedToken, Token};
+use crate::monkey::model::TimedToken;
+use crate::monkey::profile::typing::TypingSamples;
+use crate::monkey::profile::{CalculateUserProfile, UserProfile};
 use crate::monkey::record::storage::RecordingStorage;
-use crate::monkey::script;
-use crate::monkey::script::util::vector::Vector;
+
+use super::trajectory::{TimedPosition, Trajectories};
 
 #[derive(Clone, Store)]
 pub struct Profile<S> {
     delegate: S,
-    speeds: Vec<f32>,
-    position: Option<TimedPosition>,
+    positions: Vec<TimedPosition>,
+    typing: TypingSamples,
 }
 
 impl<S: RecordingStorage> RecordingStorage for Profile<S> {
+    fn reset(&mut self) {
+        self.delegate.reset();
+        self.positions.clear();
+        self.typing.clear();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         match token {
-            Ok(next) => self.maybe_measure_speed(next),
+            Ok(next) => self.maybe_record_position(next),
             Err(err) => self.delegate.add(Err(err)),
         }
     }
@@ -33,22 +41,9 @@ impl<S: RecordingStorage> Profile<S> {
     pub fn new(delegate: S) -> Self {
         Self {
             delegate,
-            speeds: vec![],
-            position: None,
+            positions: vec![],
+            typing: TypingSamples::default(),
         }
-    }
-
-    pub fn average_speed(&self) -> Option<f32> {
-        let speeds: Vec<f32> = self
-            .speeds
-            .iter()
-            .copied()
-            .filter(|&speed| speed > 100.0)
-            .collect();
-        if speeds.is_empty() {
-            return None;
-        }
-        Some(speeds.iter().sum::<f32>() / (speeds.len() as f32))
     }
 
     #[cfg(test)]
@@ -56,44 +51,35 @@ impl<S: RecordingStorage> Profile<S> {
         &self.delegate
     }
 
-    fn maybe_measure_speed(&mut self, next: TimedToken) {
+    fn maybe_record_position(&mut self, next: TimedToken) {
         if let Some(next) = TimedPosition::new(&next) {
-            self.measure_speed(next);
+            self.positions.push(next);
         }
+        self.typing.add(&next);
         self.delegate.add(Ok(next));
     }
+}
 
-    fn measure_speed(&mut self, next: TimedPosition) {
-        if let Some(prev) = self.position {
-            self.speeds.push(next.speed(prev));
-        }
-        self.store(next);
-    }
-
-    fn store(&mut self, position: TimedPosition) {
-        let _ = self.position.insert(position);
+impl<S: RecordingStorage> CalculateUserProfile for Profile<S> {
+    fn calculate(&self) -> anyhow::Result<UserProfile> {
+        dump_typing(&self.typing);
+        let mut profile = Trajectories::from_positions(&self.positions).calculate()?;
+        profile.with_typing(self.typing.fit());
+        Ok(profile)
     }
 }
 
-#[derive(Clone, Copy)]
-struct TimedPosition {
-    timestamp: Duration,
-    position: Vector,
-}
+/// Env var with a CSV path: key events of a recording are written there when
+/// the profile is calculated, for `tools/typing_plots`
+pub const TYPING_DUMP_ENV: &str = "BUSYMONKEY_TYPING_DUMP";
 
-impl TimedPosition {
-    fn new(token: &TimedToken) -> Option<Self> {
-        if let &Token::MoveMouse(x, y, Coordinate::Abs) = token.token() {
-            Some(Self {
-                timestamp: token.timestamp(),
-                position: Vector::from_coords((x, y)),
-            })
-        } else {
-            None
+fn dump_typing(typing: &TypingSamples) {
+    #[cfg(not(feature = "web"))]
+    if let Ok(path) = std::env::var(TYPING_DUMP_ENV) {
+        use dioxus::logger::tracing;
+        match crate::monkey::profile::typing::write_events_csv(typing.events(), &path) {
+            Ok(()) => tracing::info!("typing events written to {path}"),
+            Err(err) => tracing::error!("failed to write typing events to {path}: {err:?}"),
         }
-    }
-
-    fn speed(&self, other: TimedPosition) -> f32 {
-        (self.position - other.position).len() / (self.timestamp - other.timestamp).as_secs_f32()
     }
 }

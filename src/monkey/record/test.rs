@@ -4,6 +4,7 @@ use std::time::Duration;
 use tokio_stream::{StreamExt, iter, pending};
 
 use crate::monkey::model::{Button, Coordinate, Direction, TimedToken, Token};
+use crate::monkey::profile::{CalculateUserProfile, UserProfile};
 use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::Linear;
 use crate::monkey::record::storage::profiling::Profile;
@@ -69,21 +70,35 @@ pub async fn flushes_on_non_move() {
 
 #[tokio::test]
 pub async fn calculates_speed() {
-    let storage = record_to_fake(
-        Profile::new(Linear::new()),
-        FakeChannel(vec![
-            Token::MoveMouse(0, 200, Coordinate::Abs),
-            Token::MoveMouse(0, 400, Coordinate::Abs),
-            Token::MoveMouse(0, 600, Coordinate::Abs),
-        ]),
-    )
-    .await;
     assert!(
-        storage
-            .lock()
-            .average_speed()
-            .is_some_and(|avg| (avg - 200.0).abs() < 0.01)
+        record_accelerating()
+            .await
+            .is_some_and(|avg| (avg.speed - 10000.0).abs() < 1.0)
     );
+}
+
+#[tokio::test]
+pub async fn calculates_acceleration() {
+    assert!(
+        record_accelerating()
+            .await
+            .is_some_and(|avg| (avg.acceleration - 20000.0).abs() < 1.0)
+    );
+}
+
+async fn record_accelerating() -> Option<UserProfile> {
+    record_to_fake(
+        Profile::new(Linear::new()),
+        FakeChannel(
+            (0..=100)
+                .map(|i| Token::MoveMouse(0, i * i, Coordinate::Abs))
+                .collect(),
+        ),
+    )
+    .await
+    .lock()
+    .calculate()
+    .ok()
 }
 
 fn tokens(storage: &Linear) -> Vec<Token> {
@@ -118,7 +133,7 @@ impl InputChannel for FakeChannel {
 }
 
 fn timed((i, token): (usize, Token)) -> TimedToken {
-    TimedToken::new(Duration::from_secs(1) * (i as u32), token)
+    TimedToken::new(Duration::from_millis(10) * (i as u32), token)
 }
 
 #[derive(Clone)]
@@ -135,6 +150,10 @@ impl<S> FakeStorage<S> {
 }
 
 impl<S: RecordingStorage> RecordingStorage for FakeStorage<S> {
+    fn reset(&mut self) {
+        self.lock().reset();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         self.lock().add(token);
     }

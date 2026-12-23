@@ -8,11 +8,7 @@ use crate::monkey::script::{
     util::vector::Vector,
 };
 
-pub fn smooth_move(
-    state: &UserState,
-    x: i32,
-    y: i32,
-) -> impl UserTokenProto + 'static {
+pub fn smooth_move(state: &UserState, x: i32, y: i32) -> impl UserTokenProto + 'static {
     PollRateYield::new(state, SmoothMoveIter::new(state, x, y))
 }
 
@@ -29,10 +25,7 @@ fn smoothstep(x: f32) -> f32 {
 impl SmoothMoveIter {
     pub fn new(state: &UserState, x: i32, y: i32) -> Self {
         let target = Vector::from_coords((x, y));
-        let start = (
-            state.now(),
-            state.cursor_actual().pos,
-        );
+        let start = (state.now(), state.cursor_actual().pos);
         let duration = Duration::from_secs_f32((target - start.1).len() / state.cfg().avg_speed);
         Self {
             target,
@@ -56,5 +49,30 @@ impl TimedIterator for SmoothMoveIter {
 
     fn is_finished(&mut self, state: &UserState) -> bool {
         state.now() >= self.start.0 + self.duration
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::SmoothMoveIter;
+    use crate::monkey::script::state::test::draw_path;
+    use crate::monkey::script::user::{FromInit, Init, UserState};
+    use crate::monkey::script::util::vector::Vector;
+
+    #[test]
+    fn arrives_at_target() {
+        smooth_moves_arrives(500, 500);
+    }
+
+    fn smooth_moves_arrives(x: i32, y: i32) {
+        let mut state = UserState::from_init(&Init::default());
+        let iter = SmoothMoveIter::new(&state, x, y);
+        assert!(draw_path(
+            &mut state,
+            None,
+            Vector::from_coords((x, y)),
+            Vector::zero(),
+            iter
+        ));
     }
 }

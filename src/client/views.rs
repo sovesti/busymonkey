@@ -4,7 +4,7 @@ use crate::client::components::{
     Button, ButtonAlignment, ButtonSize, ButtonVariant, SidebarContent, ToastProvider, use_sidebar,
 };
 use crate::client::scripts::StartScriptProvider;
-use crate::client::templates::TemplatesView;
+use crate::client::templates::{RecordingContextProvider, TemplatesView};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{BookDashed, CircleUser, Cog, House, ScrollText};
 
@@ -17,6 +17,7 @@ use super::settings::SettingsView;
 #[component]
 pub fn ViewsInSidebar() -> Element {
     let current = use_signal(|| View::Scripts);
+    use_context_provider(|| current);
 
     rsx! {
         SidebarProvider { default_open: false,
@@ -33,7 +34,9 @@ pub fn ViewsInSidebar() -> Element {
             SidebarInset {
                 ToastProvider {
                     StartScriptProvider {
-                        CurrentView { current }
+                        RecordingContextProvider {
+                            CurrentView { current }
+                        }
                     }
                 }
             }
@@ -91,7 +94,7 @@ fn views() -> Vec<View> {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum View {
+pub enum View {
     Home,
     Account,
     Scripts,

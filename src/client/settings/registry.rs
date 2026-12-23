@@ -9,11 +9,12 @@ use serde_json as json;
 
 use crate::client::settings::persistence::SettingsCategory;
 use crate::monkey::model::parameters::ScriptFactory;
-use crate::monkey::script::DynScript;
+use crate::monkey::script::DynScriptCfg;
 
 #[derive(Clone, Debug, Deserialize, Serialize, Store)]
 pub struct ScriptSettingsRegistry {
     chosen: String,
+    enabled: HashMap<String, bool>,
     known: HashMap<String, json::Value>,
 }
 
@@ -44,7 +45,7 @@ impl<Lens> Store<ScriptSettingsRegistry, Lens> {
         }
     }
 
-    fn create_with_settings(&self) -> anyhow::Result<DynScript> {
+    fn create_with_settings(&self) -> anyhow::Result<DynScriptCfg> {
         self.chosen_factory()
             .ok_or_else(|| anyhow!("no factory for {}", self.chosen()))?
             .create_from_data(self.current_settings())
@@ -57,7 +58,21 @@ impl<Lens> Store<ScriptSettingsRegistry, Lens> {
     }
 
     fn choose(&mut self, key: String) {
-        self.chosen().set(key);
+        if key.parse::<u64>().is_err() {
+            self.chosen().set(key);
+        } else {
+            self.chosen().set("recorded".to_owned());
+        }
+    }
+
+    fn set_enabled(&mut self, key: &str, state: bool) {
+        if let Some(mut flag) = self.enabled().write().get_mut(key) {
+            *flag = state;
+        }
+    }
+
+    fn is_enabled(&self, key: &str) -> bool {
+        self.enabled().read().get(key).copied().unwrap_or_default()
     }
 }
 
@@ -65,6 +80,7 @@ impl Default for ScriptSettingsRegistry {
     fn default() -> Self {
         Self {
             chosen: "dummy".to_owned(),
+            enabled: HashMap::new(),
             known: HashMap::new(),
         }
     }

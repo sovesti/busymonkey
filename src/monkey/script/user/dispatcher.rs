@@ -2,7 +2,9 @@ use enigo::agent::Token;
 use tokio::time::Instant;
 
 use crate::monkey::script::{
-    TokenProto, command::{Command, Script}, user::{
+    TokenProto,
+    command::{Command, Script},
+    user::{
         CommandIntoProto, UserState,
         init::{FromInit, Init},
         state::{TokenSource, UserTokenProto},
@@ -39,6 +41,7 @@ impl<T: CommandIntoProto, U: Script> UserCommandDispatcher<T, U> {
             if let Some(cmd) = self.poll_command() {
                 self.active = Some((self.cmd_into_proto)(cmd));
             } else {
+                self.active = None;
                 break;
             }
         }

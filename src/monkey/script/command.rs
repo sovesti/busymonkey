@@ -49,12 +49,43 @@ impl Command {
                         keys.into_iter().map(move |key| MicroCommand::Key(key, dir))
                     }),
             ),
-            Command::Text(txt) => todo!(),
+            Command::Text(txt) => Box::new(
+                txt.chars()
+                    .map(|ch| MicroCommand::Key(char_key(ch), Direction::Click))
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            ),
         }
     }
 }
 
+/// Key that types `ch`
+pub fn char_key(ch: char) -> Key {
+    match ch {
+        ' ' => Key::Space,
+        '\n' => Key::Return,
+        '\t' => Key::Tab,
+        ch => Key::Unicode(ch),
+    }
+}
+
+pub trait ScriptCfg {
+    fn dyn_clone(&self) -> DynScriptCfg;
+
+    fn script(&mut self) -> DynScript;
+}
+
+pub type DynScriptCfg = Box<dyn ScriptCfg + 'static>;
+
 pub trait Script: Iterator<Item = Command> {}
+
+pub trait ScriptCfgWrap : ScriptCfg + Sized + 'static {
+    fn wrap(self) -> DynScriptCfg {
+        Box::new(self)
+    }
+}
+
+impl<T: ScriptCfg + Sized + 'static> ScriptCfgWrap for T {}
 
 pub type DynScript = Box<dyn Script>;
 

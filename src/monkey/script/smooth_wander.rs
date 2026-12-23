@@ -5,17 +5,28 @@ use dioxus::prelude::*;
 use rand::{RngExt, rngs::SmallRng};
 use serde::{Deserialize, Serialize};
 
-use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory, ScriptMeta};
-use crate::monkey::script::DynScript;
-use crate::monkey::script::command::{Command, MicroCommand};
+use crate::monkey::{
+    model::parameters::{Parameter, ParameterSchema, ScriptFactory, ScriptMeta}, script::command::{Command, DynScript, DynScriptCfg, MicroCommand, Script, ScriptCfg, ScriptCfgWrap},
+};
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Props)]
-struct SmoothWanderCfg {
+pub struct SmoothWanderCfg {
     x: f64,
     y: f64,
     w: f64,
     h: f64,
     delay: Duration,
+    wanders: Option<u64>,
+}
+
+impl ScriptCfg for SmoothWanderCfg {
+    fn script(&mut self) -> DynScript {
+        Box::new(SmoothWanderScript::new(self.clone()))
+    }
+
+    fn dyn_clone(&self) -> DynScriptCfg {
+        Box::new(self.clone())
+    }
 }
 
 impl Default for SmoothWanderCfg {
@@ -26,6 +37,7 @@ impl Default for SmoothWanderCfg {
             w: 1000f64,
             h: 1000f64,
             delay: Duration::from_secs(1),
+            wanders: Some(4),
         }
     }
 }
@@ -40,6 +52,7 @@ impl SmoothWanderCfg {
     }
 }
 
+#[derive(Clone)]
 enum SmoothWanderPhase {
     Move,
     Click,
@@ -56,18 +69,22 @@ impl SmoothWanderPhase {
     }
 }
 
+#[derive(Clone)]
 struct SmoothWanderScript {
     cfg: SmoothWanderCfg,
     rng: SmallRng,
     phase: SmoothWanderPhase,
+    wanders: Option<u64>,
 }
 
 impl SmoothWanderScript {
     fn new(cfg: SmoothWanderCfg) -> Self {
+        let wanders = cfg.wanders;
         Self {
             cfg,
             rng: rand::make_rng(),
             phase: SmoothWanderPhase::Idle,
+            wanders,
         }
     }
 }
@@ -78,6 +95,13 @@ impl Iterator for SmoothWanderScript {
     fn next(&mut self) -> Option<Command> {
         let ret = match self.phase {
             SmoothWanderPhase::Move => {
+                if let Some(wanders) = self.wanders {
+                    if wanders == 0 {
+                        return None;
+                    } else {
+                        self.wanders = Some(wanders - 1);
+                    }
+                };
                 let (range_x, range_y) = self.cfg.ranges();
                 let x = self.rng.random_range(range_x);
                 let y = self.rng.random_range(range_y);
@@ -86,7 +110,7 @@ impl Iterator for SmoothWanderScript {
             },
             SmoothWanderPhase::Click => {
                 println!("click");
-                Command::Single(MicroCommand::MouseButton(enigo::Button::Right, enigo::Direction::Click))
+                Command::Single(MicroCommand::Key(enigo::Key::CapsLock, enigo::Direction::Click))
             },
             SmoothWanderPhase::Idle => {
                 println!("idle");
@@ -115,16 +139,17 @@ fn parse_cfg(value: serde_json::Value) -> anyhow::Result<SmoothWanderCfg> {
         w: get_f64_key("w", &value)?,
         h: get_f64_key("h", &value)?,
         delay: Duration::from_secs_f64(get_f64_key("delay", &value)? / 1000f64),
+        wanders: Some(4),
     })
 }
 
-fn smooth_wander(value: serde_json::Value) -> anyhow::Result<DynScript> {
-    Ok(Box::new(SmoothWanderScript::new(parse_cfg(value)?)))
+fn smooth_wander(value: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
+    Ok(parse_cfg(value)?.wrap())
 }
 
 inventory::submit! {
     ScriptFactory::new_meta("dummy",
-        || { ScriptMeta::new("Smooth mouse moving") }, || {
+        || { ScriptMeta::new("Smooth mouse moving", "Mindless mouse wandering in rectangular region") }, || {
         vec![
             Parameter::new(
                 "x",

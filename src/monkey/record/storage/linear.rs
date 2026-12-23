@@ -21,6 +21,10 @@ impl Linear {
 }
 
 impl RecordingStorage for Linear {
+    fn reset(&mut self) {
+        self.all.clear();
+    }
+
     fn add(&mut self, token: anyhow::Result<TimedToken>) {
         match token {
             Ok(next) => self.all.push(next),

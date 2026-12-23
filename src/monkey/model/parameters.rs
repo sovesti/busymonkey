@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::monkey::script::DynScript;
+use crate::monkey::script::{DynScript, DynScriptCfg};
 
 inventory::collect!(ScriptFactory);
 
@@ -25,14 +25,14 @@ pub struct ScriptFactory {
     key: &'static str,
     meta: fn() -> ScriptMeta,
     parameters: fn() -> Vec<Parameter>,
-    create: fn(serde_json::Value) -> anyhow::Result<DynScript>,
+    create: fn(serde_json::Value) -> anyhow::Result<DynScriptCfg>,
 }
 
 impl ScriptFactory {
     pub const fn new(
         key: &'static str,
         parameters: fn() -> Vec<Parameter>,
-        create: fn(serde_json::Value) -> anyhow::Result<DynScript>,
+        create: fn(serde_json::Value) -> anyhow::Result<DynScriptCfg>,
     ) -> Self {
         Self::new_meta(key, ScriptMeta::default, parameters, create)
     }
@@ -41,7 +41,7 @@ impl ScriptFactory {
         key: &'static str,
         meta: fn() -> ScriptMeta,
         parameters: fn() -> Vec<Parameter>,
-        create: fn(serde_json::Value) -> anyhow::Result<DynScript>,
+        create: fn(serde_json::Value) -> anyhow::Result<DynScriptCfg>,
     ) -> Self {
         Self {
             key,
@@ -63,7 +63,7 @@ impl ScriptFactory {
         }
     }
 
-    pub fn create_from_data(&self, data: serde_json::Value) -> anyhow::Result<DynScript> {
+    pub fn create_from_data(&self, data: serde_json::Value) -> anyhow::Result<DynScriptCfg> {
         (self.create)(data)
     }
 
@@ -74,17 +74,23 @@ impl ScriptFactory {
     pub fn label(&self) -> String {
         (self.meta)().label
     }
+
+    pub fn description(&self) -> String {
+        (self.meta)().description
+    }
 }
 
 #[derive(Clone, Default, PartialEq)]
 pub struct ScriptMeta {
     pub label: String,
+    pub description: String,
 }
 
 impl ScriptMeta {
-    pub fn new(label: impl ToString) -> Self {
+    pub fn new(label: impl ToString, description: impl ToString) -> Self {
         Self {
             label: label.to_string(),
+            description: description.to_string(),
         }
     }
 }
