@@ -69,6 +69,10 @@ impl TimedToken {
     pub fn is_abs_move(&self) -> bool {
         matches!(self.enigo(), Some(Token::MoveMouse(_, _, Coordinate::Abs)))
     }
+
+    pub fn is_scroll(&self) -> bool {
+        matches!(self.enigo(), Some(Token::Scroll(_, _)))
+    }
 }
 
 impl Display for TimedToken {
@@ -120,7 +124,7 @@ fn key_name(key: &Key) -> String {
 fn format_scroll(f: &mut fmt::Formatter<'_>, x: &i32, axis: &Axis) -> fmt::Result {
     write!(
         f,
-        "Scroll {} pixels {}",
+        "Scroll {} ticks {}",
         x.abs(),
         match (x.is_positive(), axis) {
             (true, Axis::Horizontal) => "right",

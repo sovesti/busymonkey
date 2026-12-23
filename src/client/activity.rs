@@ -96,7 +96,10 @@ impl Activity {
                     self.distance.round() as u64 - self.totals[ActivityMetric::Movement],
                 )
             }
-            Token::Scroll(amount, _) => (ActivityMetric::Scroll, u64::from(amount.unsigned_abs())),
+            Token::Scroll(amount, _) => (
+                ActivityMetric::Scroll,
+                u64::from(amount.unsigned_abs()) * 120,
+            ),
             _ => return,
         };
         if amount == 0 {

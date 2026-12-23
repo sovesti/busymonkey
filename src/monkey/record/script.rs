@@ -71,11 +71,12 @@ impl RecordedScriptCfg {
         let mut prev = 0usize;
         for i in 0..tks.len() - 1 {
             let diff = tks[i + 1].timestamp() - tks[i].timestamp();
-            if diff < Duration::from_millis(100) {
+            if !(tks[i].is_scroll() && tks[i + 1].is_scroll()) && diff < Duration::from_millis(100)
+            {
                 continue;
             }
             cmds.extend(to_commands(
-                tks.get(prev..i)
+                tks.get(prev..=i)
                     .unwrap()
                     .iter()
                     .map(|tt| tt.token().clone()),
