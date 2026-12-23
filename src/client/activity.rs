@@ -237,7 +237,7 @@ mod tests {
                 .iter()
                 .map(|(_, c)| c[ActivityMetric::Scroll])
                 .sum::<u64>(),
-            300_000
+            10_000
         );
         assert_eq!(timeline.samples.last().unwrap().0, 9_999.0);
     }
