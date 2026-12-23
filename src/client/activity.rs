@@ -169,7 +169,7 @@ mod tests {
             Token::MoveMouse(0, 0, Coordinate::Rel),
             Token::MoveMouse(103, 104, Coordinate::Abs),
             Token::Scroll(0, Axis::Vertical),
-            Token::Scroll(-3, Axis::Vertical),
+            Token::Scroll(-90, Axis::Vertical),
         ] {
             activity.record(0, &token);
         }
