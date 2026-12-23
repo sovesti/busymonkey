@@ -26,6 +26,7 @@ pub use run::start_script;
 pub async fn start_script(
     script: anyhow::Result<DynScriptCfg>,
     profile: MonkeyProfile,
+    on_started: impl FnOnce((i32, i32)),
 ) -> anyhow::Result<()> {
     anyhow::bail!("Can only run scripts on desktop")
 }
