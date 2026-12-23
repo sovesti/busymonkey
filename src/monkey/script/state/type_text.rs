@@ -237,7 +237,7 @@ pub(crate) mod test {
         real.iter().for_each(|event| samples.add(event));
         let profile = samples.fit();
 
-        let tokens: Vec<Token> = real.iter().map(|event| event.token().clone()).collect();
+        let tokens: Vec<Token> = real.iter().filter_map(|e| e.enigo()).cloned().collect();
         let text = split_typing(&tokens)
             .into_iter()
             .filter_map(|segment| match segment {

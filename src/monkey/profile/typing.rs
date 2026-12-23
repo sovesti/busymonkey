@@ -318,7 +318,10 @@ pub struct TypingSamples {
 
 impl TypingSamples {
     pub fn add(&mut self, token: &TimedToken) {
-        if matches!(token.token(), Token::Key(..) | Token::Button(..)) {
+        if matches!(
+            token.enigo(),
+            Some(Token::Key(..)) | Some(Token::Button(..))
+        ) {
             self.events.push(token.clone());
         }
     }
@@ -375,8 +378,8 @@ impl Intervals {
         let mut pressed: Vec<(Key, Duration)> = vec![];
         for event in events {
             let t = event.timestamp();
-            let (key, dir) = match event.token() {
-                Token::Key(key, dir) => (*key, *dir),
+            let (key, dir) = match event.token().enigo() {
+                Some(Token::Key(key, dir)) => (*key, *dir),
                 _ => {
                     (last, prev) = (None, None);
                     continue;
@@ -468,7 +471,7 @@ pub fn read_events_csv(path: &str) -> anyhow::Result<Vec<TimedToken>> {
             let (micros, token) = line.split_once('\t').context("no tab")?;
             Ok(TimedToken::new(
                 Duration::from_micros(micros.parse()?),
-                serde_json::from_str(token)?,
+                serde_json::from_str::<Token>(token)?,
             ))
         })
         .collect()

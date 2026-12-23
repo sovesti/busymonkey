@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use tokio_stream::{StreamExt, iter, pending};
 
-use crate::monkey::model::{Button, Coordinate, Direction, TimedToken, Token};
+use crate::monkey::model::{Button, Coordinate, Direction, RecordedToken, TimedToken, Token};
 use crate::monkey::profile::{CalculateUserProfile, UserProfile};
 use crate::monkey::record::storage::RecordingStorage;
 use crate::monkey::record::storage::linear::Linear;
@@ -12,6 +12,30 @@ use crate::monkey::record::storage::truncate::TruncateMoves;
 use crate::monkey::record::{InputChannel, record_channel};
 
 use super::DynTokenStream;
+
+#[test]
+fn records_browser_click_once() {
+    let button = RecordedToken::BrowserClick {
+        selector: "#save".into(),
+    };
+    let mut click = TimedToken::new(Duration::from_millis(500), button.clone());
+    click.click_position = Some((10, 20));
+    for index in 0..=3 {
+        let mut events = vec![
+            timed((0, Token::MoveMouse(10, 20, Coordinate::Abs))),
+            timed((1, Token::Button(Button::Left, Direction::Press))),
+            timed((50, Token::Button(Button::Left, Direction::Release))),
+        ];
+        events.insert(index, click.clone());
+        let mut storage = TruncateMoves::new(Linear::new());
+        for event in events {
+            storage.add(Ok(event));
+        }
+        let recorded = storage.delegate().all();
+        assert_eq!(recorded.len(), 1);
+        assert_eq!(recorded[0].token(), &button);
+    }
+}
 
 #[tokio::test]
 pub async fn records_something() {
@@ -105,7 +129,7 @@ fn tokens(storage: &Linear) -> Vec<Token> {
     storage
         .all()
         .iter()
-        .map(TimedToken::token)
+        .map(|t| t.enigo().unwrap())
         .cloned()
         .collect::<Vec<_>>()
 }

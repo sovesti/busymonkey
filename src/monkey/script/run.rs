@@ -23,6 +23,7 @@ pub async fn start_script(
     let init = Init {
         cfg: UserCfg::from_profile(profile),
         snap: engine.take_snap()?,
+        browser: dioxus::prelude::try_consume_context(),
     };
     let mut proto = UserCommandDispatcher::new(&init, fallback(), script);
     on_started(init.snap.cursor.pos.into_coords());
@@ -33,6 +34,8 @@ pub async fn start_script(
         if let Some(token) = proto.poll_action() {
             log_token(token.clone());
             engine.execute(&token)?;
+        } else {
+            proto.resolve_browser_click().await;
         }
         if let Some(time) = proto.poll_timeout() {
             crate::monkey::sleep_until(time).await;
