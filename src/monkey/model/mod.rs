@@ -14,6 +14,15 @@ pub enum RecordedToken {
     BrowserClick { selector: String },
 }
 
+impl RecordedToken {
+    pub fn enigo(&self) -> Option<&Token> {
+        match self {
+            RecordedToken::Enigo(token) => Some(token),
+            RecordedToken::BrowserClick { .. } => None,
+        }
+    }
+}
+
 impl From<Token> for RecordedToken {
     fn from(token: Token) -> Self {
         Self::Enigo(token)
@@ -41,10 +50,7 @@ impl TimedToken {
     }
 
     pub fn enigo(&self) -> Option<&Token> {
-        match self.token() {
-            RecordedToken::Enigo(token) => Some(token),
-            RecordedToken::BrowserClick { .. } => None,
-        }
+        self.token().enigo()
     }
 
     pub fn timestamp(&self) -> Duration {
