@@ -318,7 +318,10 @@ pub struct TypingSamples {
 
 impl TypingSamples {
     pub fn add(&mut self, token: &TimedToken) {
-        if matches!(token.enigo(), Some(Token::Key(..)) | Some(Token::Button(..))) {
+        if matches!(
+            token.enigo(),
+            Some(Token::Key(..)) | Some(Token::Button(..))
+        ) {
             self.events.push(token.clone());
         }
     }
