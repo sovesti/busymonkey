@@ -6,46 +6,211 @@
     border: 1px solid var(--primary-color-7);
 }
 
-.activity-home h2 { margin: 12px 0 16px; font-size: 18px; font-weight: 500; }
-.activity-status { display: flex; align-items: center; gap: 8px; color: var(--secondary-color-5); font-size: 13px; }
-.activity-status.is-running { color: #4caf50; }
-.activity-status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.activity-elapsed { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.activity-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--secondary-color-5); }
-.activity-number, .activity-total { font-variant-numeric: tabular-nums; }
-.activity-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 24px 0; margin-top: 20px; border-block: 1px solid var(--primary-color-7); }
-.activity-total { font-size: 24px; font-weight: 500; margin: 8px 0 0; }
-.activity-chart-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin: 20px 0; }
-.activity-chart-heading h3 { font-size: 14px; font-weight: 500; }
-.activity-chart-heading > span { color: var(--secondary-color-5); font-size: 12px; }
-.activity-chart { display: grid; grid-template-columns: minmax(32px, max-content) minmax(0, 1fr); gap: 8px; }
-.activity-y-axis { height: 240px; padding-block: 1px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
-.activity-y-axis, .activity-x-axis { color: var(--secondary-color-5); font-size: 12px; font-variant-numeric: tabular-nums; }
-.activity-plot { width: 100%; height: 240px; display: block; }
-.activity-grid-line { stroke: var(--primary-color-7); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.activity-plot-area { position: relative; min-width: 0; }
-.activity-tooltip { position: absolute; top: 12px; z-index: 1; background: var(--primary-color-2); color: var(--secondary-color-2); border: 1px solid var(--primary-color-7); border-radius: 8px; padding: 10px 12px; font-size: 12px; width: 180px; box-sizing: border-box; max-width: calc(100% - 16px); pointer-events: none; }
-.activity-tooltip strong { display: block; margin-bottom: 6px; font-weight: 500; }
-.activity-tooltip-row { display: flex; justify-content: space-between; gap: 16px; }
-.activity-tooltip-row > span { display: flex; align-items: center; gap: 6px; }
-.activity-tooltip-row i { width: 7px; height: 7px; border-radius: 50%; }
-.activity-tooltip-row b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.activity-x-axis { position: relative; height: 20px; margin-top: 6px; }
-.activity-x-axis span { position: absolute; white-space: nowrap; }
-.activity-chart-help { color: var(--secondary-color-5); font-size: 12px; margin-top: 12px; }
-.activity-legend { display: flex; justify-content: center; gap: 10px 24px; flex-wrap: wrap; margin-top: 20px; font-size: 12px; }
-.activity-legend > button { display: flex; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; font: inherit; padding: 4px; cursor: pointer; }
-.activity-legend > button[aria-pressed="false"] { opacity: 0.4; }
-.activity-legend i { width: 8px; height: 8px; border-radius: 50%; }
-.activity-empty { color: var(--secondary-color-5); font-size: 12px; margin-top: 20px; }
-
-@media (max-width: 480px) {
-    .activity-home { margin: 8px; padding: 16px; }
-    .activity-metrics { gap: 20px 12px; }
-    .activity-x-axis span:nth-child(2):not(:last-child),
-    .activity-x-axis span:nth-child(4):not(:last-child),
-    .activity-x-axis span:nth-child(6):not(:last-child) { visibility: hidden; }
+.activity-home h2 {
+    margin: 12px 0 16px;
+    font-size: 18px;
+    font-weight: 500;
+}
+.activity-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--secondary-color-5);
+    font-size: 13px;
+}
+.activity-status.is-running {
+    color: #4caf50;
+}
+.activity-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.activity-elapsed {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.activity-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--secondary-color-5);
+}
+.activity-number,
+.activity-total {
+    font-variant-numeric: tabular-nums;
+}
+.activity-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 24px 0;
+    margin-top: 20px;
+    border-block: 1px solid var(--primary-color-7);
+}
+.activity-total {
+    font-size: 24px;
+    font-weight: 500;
+    margin: 8px 0 0;
+}
+.activity-chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+.activity-chart-heading h3 {
+    font-size: 14px;
+    font-weight: 500;
+}
+.activity-chart-heading > span {
+    color: var(--secondary-color-5);
+    font-size: 12px;
+}
+.activity-chart {
+    display: grid;
+    grid-template-columns: minmax(32px, max-content) minmax(0, 1fr);
+    gap: 8px;
+}
+.activity-y-axis {
+    height: 240px;
+    padding-block: 1px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+}
+.activity-y-axis,
+.activity-x-axis {
+    color: var(--secondary-color-5);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.activity-plot {
+    width: 100%;
+    height: 240px;
+    display: block;
+}
+.activity-grid-line {
+    stroke: var(--primary-color-7);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+.activity-plot-area {
+    position: relative;
+    min-width: 0;
+}
+.activity-tooltip {
+    position: absolute;
+    top: 12px;
+    z-index: 1;
+    background: var(--primary-color-2);
+    color: var(--secondary-color-2);
+    border: 1px solid var(--primary-color-7);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    width: 180px;
+    box-sizing: border-box;
+    max-width: calc(100% - 16px);
+    pointer-events: none;
+}
+.activity-tooltip strong {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+.activity-tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+.activity-tooltip-row > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.activity-tooltip-row i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+.activity-tooltip-row b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+.activity-x-axis {
+    position: relative;
+    height: 20px;
+    margin-top: 6px;
+}
+.activity-x-axis span {
+    position: absolute;
+    white-space: nowrap;
+}
+.activity-chart-help {
+    color: var(--secondary-color-5);
+    font-size: 12px;
+    margin-top: 12px;
+}
+.activity-legend {
+    display: flex;
+    justify-content: center;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    font-size: 12px;
+}
+.activity-legend > button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 4px;
+    cursor: pointer;
+}
+.activity-legend > button[aria-pressed="false"] {
+    opacity: 0.4;
+}
+.activity-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.activity-empty {
+    color: var(--secondary-color-5);
+    font-size: 12px;
+    margin-top: 20px;
 }
 
-.activity-plot .activity-point { pointer-events: all; cursor: default; }
-.activity-point:focus-visible { outline: 2px solid var(--focused-border-color); }
+@media (max-width: 480px) {
+    .activity-home {
+        margin: 8px;
+        padding: 16px;
+    }
+    .activity-metrics {
+        gap: 20px 12px;
+    }
+    .activity-x-axis span:nth-child(2):not(:last-child),
+    .activity-x-axis span:nth-child(4):not(:last-child),
+    .activity-x-axis span:nth-child(6):not(:last-child) {
+        visibility: hidden;
+    }
+}
+
+.activity-plot .activity-point {
+    pointer-events: all;
+    cursor: default;
+}
+.activity-point:focus-visible {
+    outline: 2px solid var(--focused-border-color);
+}

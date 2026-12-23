@@ -1,14 +1,16 @@
 use std::collections::HashMap;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{self, Book};
+use dioxus_icons::lucide::{self, Book, BookUser, Check, CircleCheck, Library, PencilLine};
+use dioxus_primitives::checkbox::CheckboxState;
 
 use super::persistence::{use_save_settings, use_settings};
 use super::registry::ScriptSettingsRegistry;
 use super::{duration, float};
 use crate::client::components::{
-    Button, ButtonVariant, Item, ItemContent, ItemDescription, ItemMedia, ItemMediaVariant,
-    ItemSize, ItemTitle, ItemVariant, Select, SelectOption, Skeleton,
+    Button, ButtonSize, ButtonVariant, Checkbox, Item, ItemActions, ItemContent, ItemDescription,
+    ItemMedia, ItemMediaVariant, ItemSize, ItemTitle, ItemVariant, Select, SelectOption, Skeleton,
+    TabContent, TabList, TabTrigger, Tabs,
 };
 use crate::client::scripts::ScriptStartHandle;
 use crate::client::settings::persistence::use_save_settings_silent;
@@ -43,7 +45,7 @@ fn ScriptSelection(registry: Store<ScriptSettingsRegistry>) -> Element {
     let chosen = use_memo(move || Some(registry.chosen()()));
     provide_context(use_labels());
     rsx! {
-        div { class: "flex flex-col w-84 min-h-0 bg-inherit gap-4",
+        div { class: "flex flex-col w-96 min-h-0 bg-inherit gap-4",
             ScriptHint {}
             SuspenseBoundary {
                 fallback: |_| rsx! {
@@ -71,10 +73,28 @@ fn ScriptSelectionControl(
         .available_scripts()
         .suspend()?()?;
     rsx! {
-        p { class: "text-subtext0 font-semibold", "Builtin scripts" }
-        {iter_factories(&available)}
-        p { class: "text-subtext0 font-semibold", "Recorded scripts" }
-        RecordedScriptsPreview { available: available.contains(&("recorded".to_owned())) }
+        Tabs { default_value: "builtin", horizontal: true,
+            TabList {
+                TabTrigger {
+                    class: "flex flex-row justify-center gap-2 items-center",
+                    value: "builtin".to_string(),
+                    index: 0usize,
+                    Library { size: 20 }
+                    "Builtin"
+                }
+                TabTrigger {
+                    class: "flex flex-row justify-center gap-2 items-center",
+                    value: "recorded".to_string(),
+                    index: 1usize,
+                    BookUser { size: 20 }
+                    "Recorded"
+                }
+            }
+            TabContent { index: 0usize, value: "builtin".to_string(), {iter_factories(&available)} }
+            TabContent { index: 1usize, value: "recorded".to_string(),
+                RecordedScriptsPreview { available: available.contains(&("recorded".to_owned())) }
+            }
+        }
     }
 }
 
@@ -83,13 +103,15 @@ fn RecordedScriptsPreview(available: bool) -> Element {
     let mut stored = use_settings::<AllRecordedScripts>();
     let mut focused = use_signal(|| None::<u64>);
     rsx! {
-        if let Some(id) = focused() && let Some(script) = stored.tokens().get(id) {
-            RecordedScriptPreview { script, focused }
-        } else {
-            for script in stored.tokens().values() {
-                RecordedScriptSelectOption { script, available, focused }
+        div { class: "flex flex-col min-h-0 h-96 items-left gap-2 scrollbar-thumb-overlay0 scrollbar-gutter-stable overflow-auto",
+            if let Some(id) = focused() && let Some(script) = stored.tokens().get(id) {
+                RecordedScriptPreview { script, focused }
+            } else {
+                for script in stored.tokens().values() {
+                    RecordedScriptSelectOption { script, available, focused }
+                }
+                NewScriptView {}
             }
-            NewScriptView {}
         }
     }
 }
@@ -106,6 +128,7 @@ fn RecordedScriptSelectOption(
         FactorySelectOption {
             name,
             label,
+            description: "{script.read().as_ref().len()} actions",
             available,
             onclick: move |_| focused.set(Some(name)),
         }
@@ -144,22 +167,26 @@ fn FactorySelectOption(
     label: String,
     description: Option<String>,
     available: bool,
-    icon: Option<Element>,
     onclick: Option<Callback<()>>,
 ) -> Element {
     let mut registry = use_settings::<ScriptSettingsRegistry>();
+    let cloned = name.clone();
+    let variant = if !available {
+        ItemVariant::Muted
+    } else if onclick.is_none() {
+        ItemVariant::Clickable
+    } else {
+        ItemVariant::Default
+    };
     rsx! {
         Item {
-            variant: if available { ItemVariant::Clickable } else { ItemVariant::Muted },
+            variant,
             size: ItemSize::Sm,
             onclick: move |_| {
-                registry.choose(name.clone());
-                if let Some(onclick) = onclick {
-                    onclick.call(());
-                }
+                registry.choose(cloned.clone());
             },
             ItemMedia { variant: ItemMediaVariant::Icon,
-                Book { class: "text-overlay1" }
+                Book { size: 20, class: "text-overlay1" }
             }
             ItemContent {
                 ItemTitle { {label} }
@@ -167,13 +194,45 @@ fn FactorySelectOption(
                     ItemDescription { {description} }
                 }
             }
-            if !available {
-                ItemMedia { variant: ItemMediaVariant::Icon,
-                    lucide::Lock { size: "1rem" }
+            ItemActions {
+                if available {
+                    if let Some(onclick) = onclick {
+                        Button {
+                            variant: ButtonVariant::Ghost,
+                            size: ButtonSize::Icon,
+                            onclick: move |_| onclick.call(()),
+                            PencilLine { size: "20" }
+                        }
+                    }
+                    SelectionMark { script: name.clone() }
+                } else {
+                    lucide::Lock { size: "20" }
                 }
             }
         }
     }
+}
+
+#[component]
+fn SelectionMark(script: String) -> Element {
+    let mut registry = use_settings::<ScriptSettingsRegistry>();
+    let cloned = script.clone();
+    let checked = use_memo(move || enabled_state(registry, &cloned));
+    rsx! {
+        Checkbox {
+            class: "w-12 h-12 rounded-full",
+            checked,
+            on_checked_change: move |enabled: CheckboxState| registry.set_enabled(&script, enabled.into()),
+        }
+    }
+}
+
+fn enabled_state(registry: Store<ScriptSettingsRegistry>, script: &str) -> Option<CheckboxState> {
+    Some(if registry.is_enabled(script) {
+        CheckboxState::Checked
+    } else {
+        CheckboxState::Unchecked
+    })
 }
 
 #[component]

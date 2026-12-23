@@ -3,7 +3,12 @@ use std::collections::VecDeque;
 use super::UserCfg;
 use crate::client::desktop::browser::BrowserChannel;
 use crate::monkey::script::user::{
-    ScrollToken, click::{ClickBuf, ClickToken}, cursor::{CursorBuf, CursorState, CursorToken}, init::{FromInit, Init}, keyboard::{KeyboardBuf, KeyboardToken}, scroll::ScrollBuf,
+    ScrollToken,
+    click::{ClickBuf, ClickToken},
+    cursor::{CursorBuf, CursorState, CursorToken},
+    init::{FromInit, Init},
+    keyboard::{KeyboardBuf, KeyboardToken},
+    scroll::ScrollBuf,
 };
 use enigo::agent::Token;
 use tokio::time::Instant;

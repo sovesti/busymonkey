@@ -16,7 +16,7 @@ document.addEventListener(
     var button = event.target.closest(
       'button, [role="button"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])',
     );
-    if (!button && event.target.tagName === 'A') {
+    if (!button && event.target.tagName === "A") {
       button = event.target;
     }
     if (button)

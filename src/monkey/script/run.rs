@@ -2,6 +2,7 @@ use enigo::agent::Agent;
 use tokio::time::Instant;
 
 use crate::monkey::engine;
+use crate::monkey::log::{info, log_token};
 use crate::monkey::model::Token;
 use crate::monkey::profile::MonkeyProfile;
 use crate::monkey::script::user::UserCfg;
@@ -10,7 +11,6 @@ use crate::monkey::script::{
     command::DynScriptCfg,
     user::{Init, TakeSnap, UserCommandDispatcher, fallback},
 };
-use crate::monkey::log::{info, log_token};
 
 pub async fn start_script(
     script: anyhow::Result<DynScriptCfg>,

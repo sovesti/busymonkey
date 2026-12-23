@@ -1,0 +1,34 @@
+.dx-checkbox {
+    width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    margin: 0;
+    background-color: var(--color-base);
+    outline: 1px;
+    outline-color: var(--color-surface0);
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition: all 200ms ease-out;
+}
+
+.dx-checkbox:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.dx-checkbox-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dx-checkbox[data-state="checked"] {
+    background-color: var(--color-peach5);
+    color: var(--color-peach0);
+}
+
+.dx-checkbox:focus-visible {
+    box-shadow: var(--shadow-md);
+}

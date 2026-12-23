@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::time::Duration;
 
 use dioxus::prelude::*;
@@ -10,10 +11,15 @@ use crate::client::settings::registry::{
     ScriptSettingsRegistry, ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
 use crate::client::settings::scripts::ScriptSettingsView;
+use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreExt};
+use crate::client::templates::script::RecordedScriptParameters;
+use crate::monkey;
+use crate::monkey::Instant;
 use crate::monkey::model::parameters::ScriptFactory;
 use crate::monkey::model::{self, Direction, Token};
-use crate::monkey::script::start_script;
-use crate::monkey::{self, Instant};
+use crate::monkey::record::script::{RecordedScript, RecordedScriptCfg};
+use crate::monkey::script::composite::CompositeScriptCfg;
+use crate::monkey::script::{DynScriptCfg, ScriptCfgWrap, start_script};
 use crate::scripts::api::available_scripts;
 
 #[component]
@@ -147,23 +153,59 @@ fn use_start_script(
     mut stats: ScriptStats,
 ) -> Action<(), ()> {
     let registry = use_settings::<ScriptSettingsRegistry>();
+    let recorded = use_settings::<AllRecordedScripts>();
     let profile = use_settings::<PersistentProfile>().inner();
     use_action(move || async move {
-        access_denied.set(false);
-        let chosen = registry.chosen().cloned();
-        let factory = registry.chosen_factory();
-        let settings = registry.current_settings();
-        if let Some(available) = available()
-            && !available?.contains(&chosen)
-        {
-            access_denied.set(true);
-            return Ok(());
-        }
-        let script = factory
-            .ok_or_else(|| anyhow::anyhow!("no factory for {chosen}"))?
-            .create_from_data(settings);
-        start_script(script, profile(), move |cursor| stats.begin(cursor)).await
+        let params =
+            RecordedScriptParameters::from_json(registry.create_settings("recorded".to_owned()));
+        let available = available().transpose()?;
+        start_script(
+            create_cfg(available, registry, recorded, params),
+            profile(),
+            move |cursor| stats.begin(cursor),
+        )
+        .await
     })
+}
+
+fn create_cfg(
+    available: Option<Vec<String>>,
+    registry: Store<ScriptSettingsRegistry>,
+    recorded: Store<AllRecordedScripts>,
+    params: RecordedScriptParameters,
+) -> anyhow::Result<DynScriptCfg> {
+    Ok(CompositeScriptCfg::new(
+        params.delay()?,
+        inventory::iter::<ScriptFactory>
+            .into_iter()
+            .filter(|s| {
+                available
+                    .clone()
+                    .is_some_and(|scripts| scripts.contains(&s.key()))
+            })
+            .filter(|s| !s.has_key("recorded"))
+            .filter(|s| registry.is_enabled(&s.key()))
+            .filter_map(|f| registry.create_with_settings(f).ok())
+            .chain(recorded_scripts(&registry, &recorded.tokens()(), &params)),
+    )?
+    .wrap())
+}
+
+fn recorded_scripts(
+    registry: &Store<ScriptSettingsRegistry>,
+    recorded: &HashMap<u64, RecordedScript>,
+    params: &RecordedScriptParameters,
+) -> impl Iterator<Item = DynScriptCfg> {
+    recorded
+        .values()
+        .filter(|s| registry.is_enabled(&s.id().to_string()))
+        .map(|s| {
+            RecordedScriptCfg::new(
+                params.delay().unwrap_or_default(),
+                s.as_ref().iter().cloned(),
+            )
+            .wrap()
+        })
 }
 
 #[cfg(feature = "desktop")]

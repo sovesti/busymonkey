@@ -81,7 +81,7 @@ pub type DynScriptCfg = Box<dyn ScriptCfg + 'static>;
 
 pub trait Script: Iterator<Item = Command> {}
 
-pub trait ScriptCfgWrap : ScriptCfg + Sized + 'static {
+pub trait ScriptCfgWrap: ScriptCfg + Sized + 'static {
     fn wrap(self) -> DynScriptCfg {
         Box::new(self)
     }

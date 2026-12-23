@@ -67,7 +67,9 @@ impl TabsVariant {
 #[component]
 pub fn Tabs(props: TabsProps) -> Element {
     let base = attributes!(div {
-        class: format!("{} {}", props.class, Styles::dx_tabs),
+        class: props.class,
+        class: Styles::dx_tabs,
+        class: "min-h-0",
         "data-variant": props.variant.to_class(),
     });
     let merged = merge_attributes(vec![base, props.attributes]);
@@ -90,7 +92,7 @@ pub fn Tabs(props: TabsProps) -> Element {
 pub fn TabList(props: TabListProps) -> Element {
     let base = attributes!(div {
         class: Styles::dx_tabs_list,
-        class: "bg-mantle rounded-t-md"
+        class: "justify-stretch"
     });
     let merged = merge_attributes(vec![base, props.attributes]);
 
@@ -104,7 +106,7 @@ pub fn TabTrigger(props: TabTriggerProps) -> Element {
     let base = attributes!(button {
         class: Styles::dx_tabs_trigger,
         class: props.class.unwrap_or_default(),
-        class: "bg-crust hover:shadow-md text-text rounded-md"
+        class: "flex-1 first:rounded-tl-md last:rounded-tr-md text-text text-center p-4"
     });
     let merged = merge_attributes(vec![base, props.attributes]);
 
@@ -125,7 +127,7 @@ pub fn TabTrigger(props: TabTriggerProps) -> Element {
 pub fn TabContent(props: TabContentProps) -> Element {
     let base = attributes!(div {
         class: props.class.unwrap_or_default(),
-        class: "bg-mantle shadow-md rounded-b-md",
+        class: "bg-mantle shadow-md rounded-b-md min-h-0",
         class: Styles::dx_tabs_content
     });
     let merged = merge_attributes(vec![base, props.attributes]);

@@ -31,7 +31,7 @@
     position: absolute;
     height: 100%;
     border-radius: 9999px;
-    background-color: var(--color-peach2);
+    background-color: var(--color-peach4);
 }
 
 .dx-slider[data-orientation="vertical"] .dx-slider-range {

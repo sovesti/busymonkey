@@ -39,7 +39,7 @@ fn build_window() -> WindowBuilder {
     let builder = WindowBuilder::new()
         .with_title("Busy Monkey")
         .with_window_icon(icon.clone())
-        .with_inner_size(LogicalSize::new(1000, 750))
+        .with_inner_size(LogicalSize::new(800, 700))
         .with_visible(true);
     #[cfg(target_os = "windows")]
     {

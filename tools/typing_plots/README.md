@@ -38,11 +38,11 @@ python3 tools/typing_plots/plot.py
 
 Данные картинки `docs/typing-plots/intervals.png` лежат в `docs/typing-plots/data/`:
 
-| Файл | Что внутри |
-|---|---|
-| `real.tsv` | запись печати: время в мкс (Unix), событие rdev в JSON (`Key`/`Button`, `Press`/`Release`) |
-| `intervals.csv` | `source` (`real`/`generated`), `transition` (`within`/`between`), `iki_ms`, `prev_ms` |
-| `profile.json` | профиль, подогнанный по `real.tsv` |
+| Файл            | Что внутри                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `real.tsv`      | запись печати: время в мкс (Unix), событие rdev в JSON (`Key`/`Button`, `Press`/`Release`) |
+| `intervals.csv` | `source` (`real`/`generated`), `transition` (`within`/`between`), `iki_ms`, `prev_ms`      |
+| `profile.json`  | профиль, подогнанный по `real.tsv`                                                         |
 
 Перерисовать без `cargo`:
 

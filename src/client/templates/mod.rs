@@ -79,6 +79,7 @@ impl RecordingContext {
         self.profile.record(&self.storage.profile());
         self.saves.0.call();
         self.saves.1.call();
+        self.reset();
     }
 }
 
@@ -98,7 +99,7 @@ pub fn TemplatesView() -> Element {
 fn ReadyToRecord() -> Element {
     let mut ctx: RecordingContext = use_context();
     rsx! {
-        div { class: "flex flex-col rounded-xl self-center w-196 h-112 min-h-0 items-center p-4 m-1 gap-6 text-lg bg-mantle shadow-md text-md",
+        div { class: "flex flex-col rounded-xl self-center w-172 h-112 min-h-0 items-center p-4 m-1 gap-6 bg-mantle shadow-md",
             p { "Here you can record a new script." }
             p {
                 span { "Choose a name for it, then click big button and start doing something " }
@@ -165,7 +166,7 @@ fn OngoingRecording() -> Element {
 #[component]
 fn TokensTable(store: Store<Vec<TimedToken>>) -> Element {
     rsx! {
-        div { class: "grow m-4 min-h-0 w-1/2 overflow-auto bg-mantle rounded-xl",
+        div { class: "grow m-4 min-h-0 w-3/5 overflow-auto bg-mantle rounded-xl scrollbar-thumb-overlay0",
             table { class: "min-h-0 w-full table-fixed",
                 thead { class: "w-full",
                     tr { class: "w-full",

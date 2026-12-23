@@ -9,9 +9,9 @@ mod old_smooth;
 mod once;
 mod poll_rate_yield;
 mod smooth_move;
-mod type_text;
 #[cfg(test)]
 mod test;
+mod type_text;
 
 pub use idle::idle;
 pub use lognormal::smooth_move;
