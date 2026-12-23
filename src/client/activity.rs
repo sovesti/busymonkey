@@ -34,7 +34,6 @@ impl<T> std::ops::IndexMut<ActivityMetric> for Metrics<T> {
 pub type Counts = Metrics<u64>;
 
 const MAX_INTERVALS: u64 = 6;
-const SCROLL_PIXELS_PER_UNIT: u64 = 30;
 
 #[derive(Clone, Debug, Default)]
 pub struct Activity {
@@ -99,7 +98,7 @@ impl Activity {
             }
             Token::Scroll(amount, _) => (
                 ActivityMetric::Scroll,
-                u64::from(amount.unsigned_abs()) * SCROLL_PIXELS_PER_UNIT,
+                u64::from(amount.unsigned_abs()),
             ),
             _ => return,
         };

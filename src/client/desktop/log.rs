@@ -59,9 +59,8 @@ pub fn logging() -> Logged {
     let (sender, _receiver) = tokio::sync::broadcast::channel(128);
     let logs = Logged::new(sender.clone());
     Registry::default()
-        .with(fmt::Layer::default())
-        .with(LevelFilter::INFO)
-        .with(logs.clone())
+        .with(fmt::Layer::default().with_filter(LevelFilter::INFO))
+        .with(logs.clone().with_filter(LevelFilter::TRACE))
         .init();
     logs
 }

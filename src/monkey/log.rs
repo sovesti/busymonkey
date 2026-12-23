@@ -13,6 +13,6 @@ pub enum LogMessage {
 
 pub fn log_token(msg: Token) {
     if let Ok(raw) = serde_json::to_string(&LogMessage::Token(msg)) {
-        event!(Level::INFO, msg = raw, "next token");
+        event!(Level::TRACE, msg = raw, "next token");
     }
 }
