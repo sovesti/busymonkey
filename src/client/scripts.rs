@@ -17,9 +17,9 @@ use crate::monkey;
 use crate::monkey::Instant;
 use crate::monkey::model::parameters::ScriptFactory;
 use crate::monkey::model::{self, Direction, Token};
-use crate::monkey::record::script::{RecordedScript, RecordedScriptCfg};
+use crate::monkey::record::script::RecordedScriptCfg;
 use crate::monkey::script::composite::CompositeScriptCfg;
-use crate::monkey::script::{DynScriptCfg, ScriptCfgWrap, start_script};
+use crate::monkey::script::{DynScriptCfg, ScriptCfg, ScriptCfgWrap, start_script};
 use crate::scripts::api::available_scripts;
 
 #[component]
@@ -48,7 +48,7 @@ pub struct ScriptStartHandle {
 impl ScriptStartHandle {
     pub fn new() -> Self {
         let denied = Signal::new(false);
-        let available = use_resource(all_available_scripts);
+        let available = use_resource(available_scripts);
         let stats = ScriptStats::default();
         Self {
             restart: use_start_script(denied, available, stats),
@@ -201,19 +201,13 @@ fn create_cfg(
 
 fn recorded_scripts(
     registry: &Store<ScriptSettingsRegistry>,
-    recorded: &HashMap<u64, RecordedScript>,
+    recorded: &HashMap<u64, RecordedScriptCfg>,
     params: &RecordedScriptParameters,
 ) -> impl Iterator<Item = DynScriptCfg> {
     recorded
         .values()
         .filter(|s| registry.is_enabled(&s.id().to_string()))
-        .map(|s| {
-            RecordedScriptCfg::new(
-                params.delay().unwrap_or_default(),
-                s.as_ref().iter().cloned(),
-            )
-            .wrap()
-        })
+        .map(|s| s.dyn_clone())
 }
 
 #[cfg(feature = "desktop")]

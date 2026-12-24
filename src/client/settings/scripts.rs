@@ -21,7 +21,7 @@ use crate::client::settings::shortcut::registry::{ShortcutAction, ShortcutsRegis
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreExt};
 use crate::client::templates::preview::{NewScriptView, RecordedScriptPreview};
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
-use crate::monkey::record::script::RecordedScript;
+use crate::monkey::record::script::RecordedScriptCfg;
 
 #[component]
 pub fn ScriptSettingsView() -> Element {
@@ -116,7 +116,7 @@ fn RecordedScriptsPreview(available: bool) -> Element {
 
 #[component]
 fn RecordedScriptSelectOption(
-    script: Store<RecordedScript>,
+    script: Store<RecordedScriptCfg>,
     available: bool,
     focused: Signal<Option<u64>>,
 ) -> Element {
@@ -144,19 +144,21 @@ fn use_labels() -> ReadSignal<HashMap<String, String>> {
 }
 
 fn iter_factories(available: &[String]) -> impl Iterator<Item = Result<VNode, RenderError>> {
-    inventory::iter::<ScriptFactory>
+    let mut factories: Vec<_> = inventory::iter::<ScriptFactory>
         .into_iter()
         .filter(|f| !f.has_key("recorded"))
-        .map(move |factory| {
-            rsx! {
-                FactorySelectOption {
-                    name: factory.key(),
-                    label: factory.label(),
-                    description: factory.description(),
-                    available: available.contains(&factory.key()),
-                }
+        .collect();
+    factories.sort_by_key(|f| (!available.contains(&f.key()), f.label()));
+    factories.into_iter().map(move |factory| {
+        rsx! {
+            FactorySelectOption {
+                name: factory.key(),
+                label: factory.label(),
+                description: factory.description(),
+                available: available.contains(&factory.key()),
             }
-        })
+        }
+    })
 }
 
 #[component]

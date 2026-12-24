@@ -69,12 +69,23 @@ impl TimedToken {
     pub fn is_abs_move(&self) -> bool {
         matches!(self.enigo(), Some(Token::MoveMouse(_, _, Coordinate::Abs)))
     }
+
+    pub fn is_scroll(&self) -> bool {
+        matches!(self.enigo(), Some(Token::Scroll(_, _)))
+    }
 }
 
 impl Display for TimedToken {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let token = match self.token() {
-            RecordedToken::BrowserClick { selector } => return write!(f, "Click {selector}"),
+            RecordedToken::BrowserClick { selector } => {
+                let selector = if selector.len() > 15 {
+                    &format!("{}...", &selector[..15])
+                } else {
+                    selector
+                };
+                return write!(f, "Click {selector}");
+            }
             RecordedToken::Enigo(token) => token,
         };
         match token {
@@ -113,13 +124,13 @@ fn key_name(key: &Key) -> String {
 fn format_scroll(f: &mut fmt::Formatter<'_>, x: &i32, axis: &Axis) -> fmt::Result {
     write!(
         f,
-        "Scroll {} pixels {}",
+        "Scroll {} ticks {}",
         x.abs(),
         match (x.is_positive(), axis) {
-            (true, Axis::Horizontal) => "right",
-            (true, Axis::Vertical) => "up",
-            (false, Axis::Horizontal) => "left",
-            (false, Axis::Vertical) => "down",
+            (false, Axis::Horizontal) => "right",
+            (false, Axis::Vertical) => "up",
+            (true, Axis::Horizontal) => "left",
+            (true, Axis::Vertical) => "down",
         }
     )
 }

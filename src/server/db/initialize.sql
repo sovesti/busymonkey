@@ -19,11 +19,16 @@ CREATE TABLE IF NOT EXISTS evaluated_expression(
 
 CREATE TABLE IF NOT EXISTS script(
   id SERIAL PRIMARY KEY,
-  name TEXT NOT NULL,
+  name TEXT NOT NULL UNIQUE,
   permission TEXT NOT NULL
 );
 
 INSERT INTO script (name, permission) VALUES
   ('dummy', 'basic'),
   ('recorded', 'basic'),
-  ('secret', 'licensed');
+  ('alttab', 'basic'),
+  ('idle', 'basic'),
+  ('scroll', 'basic'),
+  ('wikipedia', 'licensed'),
+  ('gmail', 'licensed')
+ON CONFLICT (name) DO UPDATE SET name = excluded.name;

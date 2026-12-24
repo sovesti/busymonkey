@@ -96,7 +96,10 @@ impl Activity {
                     self.distance.round() as u64 - self.totals[ActivityMetric::Movement],
                 )
             }
-            Token::Scroll(amount, _) => (ActivityMetric::Scroll, u64::from(amount.unsigned_abs())),
+            Token::Scroll(amount, _) => (
+                ActivityMetric::Scroll,
+                u64::from(amount.unsigned_abs()) * 120,
+            ),
             _ => return,
         };
         if amount == 0 {
@@ -176,7 +179,7 @@ mod tests {
         assert_eq!(activity.totals[ActivityMetric::Keyboard], 4);
         assert_eq!(activity.totals[ActivityMetric::Clicks], 1);
         assert_eq!(activity.totals[ActivityMetric::Movement], 5);
-        assert_eq!(activity.totals[ActivityMetric::Scroll], 90);
+        assert_eq!(activity.totals[ActivityMetric::Scroll], 10800);
         assert_eq!(activity.timeline(0).samples[0].1, activity.totals);
     }
 
@@ -237,7 +240,7 @@ mod tests {
                 .iter()
                 .map(|(_, c)| c[ActivityMetric::Scroll])
                 .sum::<u64>(),
-            10_000
+            1_200_000
         );
         assert_eq!(timeline.samples.last().unwrap().0, 9_999.0);
     }

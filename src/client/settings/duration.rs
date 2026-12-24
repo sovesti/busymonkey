@@ -27,7 +27,7 @@ pub fn Control(
             name: name.clone(),
             value,
         }
-        div { class: "flex flex-row justify-between",
+        div { class: "flex flex-row justify-between text-sm",
             label { r#for: name, {title} }
             {label}
         }
