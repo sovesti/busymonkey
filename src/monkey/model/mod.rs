@@ -127,10 +127,10 @@ fn format_scroll(f: &mut fmt::Formatter<'_>, x: &i32, axis: &Axis) -> fmt::Resul
         "Scroll {} ticks {}",
         x.abs(),
         match (x.is_positive(), axis) {
-            (true, Axis::Horizontal) => "right",
-            (true, Axis::Vertical) => "up",
-            (false, Axis::Horizontal) => "left",
-            (false, Axis::Vertical) => "down",
+            (false, Axis::Horizontal) => "right",
+            (false, Axis::Vertical) => "up",
+            (true, Axis::Horizontal) => "left",
+            (true, Axis::Vertical) => "down",
         }
     )
 }

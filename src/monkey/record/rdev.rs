@@ -86,8 +86,8 @@ impl TryFrom<RdevEvent> for Vec<TimedToken> {
                 &[Token::MoveMouse(x as i32, y as i32, Coordinate::Abs)]
             }
             EventType::Wheel { delta_x, delta_y } => &[
-                Token::Scroll(delta_x as i32, Axis::Horizontal),
-                Token::Scroll(delta_y as i32, Axis::Vertical),
+                Token::Scroll(-delta_x as i32, Axis::Horizontal),
+                Token::Scroll(-delta_y as i32, Axis::Vertical),
             ],
         };
         let timestamp = event.time.duration_since(UNIX_EPOCH)?;
