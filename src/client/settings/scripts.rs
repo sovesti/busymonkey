@@ -17,9 +17,7 @@ use crate::client::settings::persistence::use_save_settings_silent;
 use crate::client::settings::registry::{
     ScriptSettingsRegistryStoreExt, ScriptSettingsRegistryStoreImplExt,
 };
-use crate::client::settings::shortcut::registry::{
-    ShortcutAction, ShortcutsRegistry, ShortcutsRegistryStoreImplExt,
-};
+use crate::client::settings::shortcut::registry::{ShortcutAction, ShortcutsRegistry};
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreExt};
 use crate::client::templates::preview::{NewScriptView, RecordedScriptPreview};
 use crate::monkey::model::parameters::{Parameter, ParameterSchema, ScriptFactory};
@@ -274,11 +272,11 @@ fn ScriptTitle(registry: Store<ScriptSettingsRegistry>) -> Element {
 
 #[component]
 fn ScriptHint() -> Element {
-    let keys = use_store(ShortcutsRegistry::default).load_or_default(ShortcutAction::ToggleScript);
+    let keys = use_settings::<ShortcutsRegistry>()
+        .read()
+        .keys(ShortcutAction::ToggleScript);
     rsx! {
-        if let Some(keys) = keys {
-            p { class: "text-overlay2", "Hint: press {keys} to toggle script" }
-        }
+        p { class: "text-overlay2", "Hint: press {keys} to toggle script" }
     }
 }
 

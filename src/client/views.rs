@@ -5,6 +5,8 @@ use crate::client::components::{
     Button, ButtonAlignment, ButtonSize, ButtonVariant, SidebarContent, ToastProvider, use_sidebar,
 };
 use crate::client::scripts::StartScriptProvider;
+#[cfg(feature = "desktop")]
+use crate::client::settings::shortcut::GlobalShortcuts;
 use crate::client::templates::{RecordingContextProvider, TemplatesView};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{BookDashed, CircleUser, Cog, House, ScrollText};
@@ -20,6 +22,17 @@ pub fn ViewsInSidebar() -> Element {
     let current = use_signal(|| View::Scripts);
     use_context_provider(|| current);
     use_context_provider(AuthenticationState::new);
+    let editing =
+        use_signal(|| None::<crate::client::settings::shortcut::registry::ShortcutAction>);
+    use_context_provider(|| editing);
+    #[cfg(feature = "desktop")]
+    let bindings = rsx! {
+        if editing().is_none() {
+            GlobalShortcuts {}
+        }
+    };
+    #[cfg(not(feature = "desktop"))]
+    let bindings = rsx! {};
 
     rsx! {
         SidebarProvider { default_open: false,
@@ -37,6 +50,7 @@ pub fn ViewsInSidebar() -> Element {
                 ToastProvider {
                     StartScriptProvider {
                         RecordingContextProvider {
+                            {bindings}
                             CurrentView { current }
                         }
                     }
