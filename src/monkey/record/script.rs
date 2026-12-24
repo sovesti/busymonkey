@@ -130,7 +130,7 @@ fn to_commands<T: Iterator<Item = RecordedToken>>(tokens: T) -> impl Iterator<It
         .iter()
         .flat_map(|segment| match segment {
             Segment::Tokens(tokens) => tokens
-                .into_iter()
+                .iter()
                 .map(|tok| tok_to_command(tok.clone()))
                 .collect::<Vec<_>>()
                 .into_iter(),

@@ -29,7 +29,10 @@ impl RunningScriptRecording {
     }
 
     pub fn finish(&self) -> RecordedScriptCfg {
-        RecordedScriptCfg::new((self.name)(), self.storage.delegate().delegate().delegate().all()())
+        RecordedScriptCfg::new(
+            (self.name)(),
+            self.storage.delegate().delegate().delegate().all()(),
+        )
     }
 
     pub fn profile(&self) -> impl CalculateUserProfile {
