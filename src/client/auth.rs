@@ -40,11 +40,16 @@ pub fn AuthView() -> Element {
     rsx! {
         if (context.authorized)() {
             SuspenseBoundary {
-                fallback: move |_| rsx! { Skeleton { class: "w-82 h-96" } },
+                fallback: move |_| rsx! {
+                    Skeleton { class: "w-82 h-96" }
+                },
                 Profile {}
             }
         } else {
-            Tabs { default_value: "signin", horizontal: true, max_width: "16rem",
+            Tabs {
+                default_value: "signin",
+                horizontal: true,
+                max_width: "16rem",
                 TabList {
                     TabTrigger { value: "signin".to_string(), index: 0usize, "Sign in" }
                     TabTrigger { value: "signup".to_string(), index: 1usize, "Sign up" }
@@ -68,11 +73,12 @@ fn Profile() -> Element {
         .into_iter()
         .collect::<Vec<_>>();
     rsx! {
-        div {
-            class: "flex flex-col gap-4",
+        div { class: "flex flex-col gap-4",
             p { class: "text-lg", "Scripts available to you" }
             ul {
-                {scripts.iter().map(|s| rsx! { li { "{s}" } })}
+                {scripts.iter().map(|s| rsx! {
+                    li { "{s}" }
+                })}
             }
         }
     }
