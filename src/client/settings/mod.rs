@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use persistence::SettingsCategory;
 use registry::ScriptSettingsRegistry;
-use shortcut::ShortuctSettingsView;
+use shortcut::ShortcutSettingsView;
 
 use crate::client::components::{Skeleton, SkeletonCol, SkeletonRow};
 use crate::client::settings::profile::PersistentProfile;
@@ -19,7 +19,7 @@ pub(crate) mod shortcut;
 #[component]
 pub fn SettingsView() -> Element {
     rsx! {
-        ShortuctSettingsView {}
+        ShortcutSettingsView {}
     }
 }
 
@@ -56,6 +56,9 @@ fn SettingsProviderInner(children: Element) -> Element {
     let settings = use_resource(ScriptSettingsRegistry::load_or_default).suspend()?();
     use_context_provider(|| settings);
     let settings = use_resource(AllRecordedScripts::load_or_default).suspend()?();
+    use_context_provider(|| settings);
+    let settings =
+        use_resource(shortcut::registry::ShortcutsRegistry::load_or_default).suspend()?();
     use_context_provider(|| settings);
     let settings = use_resource(PersistentProfile::load_or_default).suspend()?();
     use_context_provider(|| settings);

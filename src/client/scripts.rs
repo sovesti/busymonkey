@@ -28,7 +28,6 @@ pub fn StartScriptProvider(children: Element) -> Element {
     use_context_provider(move || script);
     use_effect(move || script.update_elapsed());
     desktop! {
-        use_shortcut_on_desktop(script.restart);
         use_logs(script.stats);
     }
     rsx! {
@@ -73,6 +72,15 @@ impl ScriptStartHandle {
 
     pub fn elapsed(&self) -> Signal<Duration> {
         self.stats.elapsed
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn toggle(mut self) {
+        if self.running() {
+            self.restart.cancel();
+        } else {
+            self.restart.call();
+        }
     }
 
     pub fn running(&self) -> bool {
@@ -206,34 +214,6 @@ fn recorded_scripts(
             )
             .wrap()
         })
-}
-
-#[cfg(feature = "desktop")]
-fn toggle_script(script: &mut Action<(), ()>) {
-    if script.pending() {
-        script.cancel();
-    } else {
-        script.call();
-    }
-}
-
-#[cfg(feature = "desktop")]
-pub(crate) fn use_shortcut_on_desktop(mut script: Action<(), ()>) {
-    use dioxus::desktop::tao::keyboard::ModifiersState;
-
-    dioxus::desktop::use_global_shortcut(
-        (
-            KeyCode::Space,
-            ModifiersState::empty() | ModifiersState::CONTROL | ModifiersState::SHIFT,
-        ),
-        move |st| {
-            if st == dioxus::desktop::HotKeyState::Released {
-                return;
-            }
-            toggle_script(&mut script);
-        },
-    )
-    .unwrap();
 }
 
 #[cfg(feature = "desktop")]

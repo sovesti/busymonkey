@@ -10,6 +10,7 @@ use crate::client::settings::persistence::{
     use_save_settings, use_save_settings_silent, use_settings,
 };
 use crate::client::settings::profile::{PersistentProfile, PersistentProfileStoreImplExt};
+use crate::client::settings::shortcut::registry::{ShortcutAction, ShortcutsRegistry};
 use crate::client::templates::persistence::{AllRecordedScripts, AllRecordedScriptsStoreImplExt};
 use crate::monkey::model::{RecordedToken, TimedToken, Token};
 use crate::monkey::record::running::RunningScriptRecording;
@@ -44,7 +45,7 @@ pub fn RecordingContextProvider(children: Element) -> Element {
 }
 
 #[derive(Clone, Copy)]
-struct RecordingContext {
+pub(crate) struct RecordingContext {
     recorded: Store<AllRecordedScripts>,
     profile: Store<PersistentProfile>,
     saves: (Action<(), ()>, Action<(), ()>),
@@ -62,7 +63,11 @@ impl RecordingContext {
         self.action.call(self.storage);
     }
 
-    fn stop(mut self) {
+    pub(crate) fn is_recording(self) -> bool {
+        (self.started)() && !(self.stopped)()
+    }
+
+    pub(crate) fn stop(mut self) {
         self.stopped.set(true);
     }
 
@@ -97,6 +102,9 @@ pub fn TemplatesView() -> Element {
 
 #[component]
 fn ReadyToRecord() -> Element {
+    let keys = use_settings::<ShortcutsRegistry>()
+        .read()
+        .keys(ShortcutAction::StopRecording);
     let mut ctx: RecordingContext = use_context();
     rsx! {
         div { class: "flex flex-col rounded-xl self-center w-172 h-112 min-h-0 items-center p-4 m-1 gap-6 bg-mantle shadow-md",
@@ -107,7 +115,7 @@ fn ReadyToRecord() -> Element {
                 span { "." }
             }
             p {
-                span { "When you are done, go back here and click " }
+                span { "When you are done, press {keys} or click " }
                 span { class: "outline-1 outline-overlay1 rounded-lg p-1 pl-3 pr-3 m-2 font-medium shadow-md",
                     "Stop"
                 }
